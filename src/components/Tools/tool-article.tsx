@@ -1,30 +1,30 @@
-import Link from "next/link"
-import type { ReactNode } from "react"
+import Link from "next/link";
+import type { ReactNode } from "react";
 
 export type ArticleTable = {
-  intro?: string
-  head: string[]
-  rows: string[][]
-  after?: string[]
-}
+  intro?: string;
+  head: string[];
+  rows: string[][];
+  after?: string[];
+};
 
 export type ArticleSubsection = {
-  heading: string
-  paragraphs?: string[]
-  bullets?: string[]
-  table?: ArticleTable
-  closing?: string[]
-}
+  heading: string;
+  paragraphs?: string[];
+  bullets?: string[];
+  table?: ArticleTable;
+  closing?: string[];
+};
 
 export type ArticleSection = {
-  heading: string
-  paragraphs?: string[]
-  numbered?: string[]
-  bullets?: string[]
-  table?: ArticleTable
-  subsections?: ArticleSubsection[]
-  closing?: string[]
-}
+  heading: string;
+  paragraphs?: string[];
+  numbered?: string[];
+  bullets?: string[];
+  table?: ArticleTable;
+  subsections?: ArticleSubsection[];
+  closing?: string[];
+};
 
 function Squiggle({ className }: { className: string }) {
   return (
@@ -44,26 +44,26 @@ function Squiggle({ className }: { className: string }) {
         vectorEffect="non-scaling-stroke"
       />
     </svg>
-  )
+  );
 }
 
 const linkClass =
-  "font-semibold text-emerald underline decoration-gold decoration-2 underline-offset-4 transition-colors hover:text-deep-teal"
+  "font-semibold text-emerald underline decoration-gold decoration-2 underline-offset-4 transition-colors hover:text-deep-teal";
 
 // Turns [text](/internal-path) into a Next.js link and [text](https://...) into an external link.
 // Plain text is left as is.
 function renderText(text: string): ReactNode[] {
-  const pattern = /\[([^\]]+)\]\(((?:\/|https?:\/\/)[^)\s]*)\)/g
-  const nodes: ReactNode[] = []
-  let lastIndex = 0
-  let match: RegExpExecArray | null
+  const pattern = /\[([^\]]+)\]\(((?:\/|https?:\/\/)[^)\s]*)\)/g;
+  const nodes: ReactNode[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
 
   while ((match = pattern.exec(text)) !== null) {
     if (match.index > lastIndex) {
-      nodes.push(text.slice(lastIndex, match.index))
+      nodes.push(text.slice(lastIndex, match.index));
     }
 
-    const href = match[2]
+    const href = match[2];
     nodes.push(
       href.startsWith("/") ? (
         <Link key={`${href}-${match.index}`} href={href} className={linkClass}>
@@ -79,22 +79,28 @@ function renderText(text: string): ReactNode[] {
         >
           {match[1]}
         </a>
-      )
-    )
-    lastIndex = match.index + match[0].length
+      ),
+    );
+    lastIndex = match.index + match[0].length;
   }
 
   if (lastIndex < text.length) {
-    nodes.push(text.slice(lastIndex))
+    nodes.push(text.slice(lastIndex));
   }
 
-  return nodes
+  return nodes;
 }
 
-const bodyText = "text-[15px] leading-relaxed text-charcoal"
+const bodyText = "text-[15px] leading-relaxed text-charcoal";
 
-function Paragraphs({ items, className }: { items?: string[]; className?: string }) {
-  if (!items?.length) return null
+function Paragraphs({
+  items,
+  className,
+}: {
+  items?: string[];
+  className?: string;
+}) {
+  if (!items?.length) return null;
   return (
     <div className={className ?? "space-y-3"}>
       {items.map((p) => (
@@ -103,11 +109,11 @@ function Paragraphs({ items, className }: { items?: string[]; className?: string
         </p>
       ))}
     </div>
-  )
+  );
 }
 
 function Bullets({ items }: { items?: string[] }) {
-  if (!items?.length) return null
+  if (!items?.length) return null;
   return (
     <ul className="mt-3 space-y-1">
       {items.map((item) => (
@@ -120,11 +126,11 @@ function Bullets({ items }: { items?: string[] }) {
         </li>
       ))}
     </ul>
-  )
+  );
 }
 
 function Table({ table }: { table?: ArticleTable }) {
-  if (!table) return null
+  if (!table) return null;
   return (
     <div className="mt-4">
       <Paragraphs items={table.intro ? [table.intro] : undefined} />
@@ -141,7 +147,10 @@ function Table({ table }: { table?: ArticleTable }) {
           </thead>
           <tbody>
             {table.rows.map((row, i) => (
-              <tr key={row.join("|")} className={i % 2 ? "bg-emerald/5" : "bg-white"}>
+              <tr
+                key={row.join("|")}
+                className={i % 2 ? "bg-emerald/5" : "bg-white"}
+              >
                 {row.map((cell, j) => (
                   <td
                     key={`${cell}-${j}`}
@@ -157,7 +166,7 @@ function Table({ table }: { table?: ArticleTable }) {
       </div>
       <Paragraphs items={table.after} className="mt-3 space-y-3" />
     </div>
-  )
+  );
 }
 
 export default function ToolArticle({
@@ -167,20 +176,20 @@ export default function ToolArticle({
   intro,
   sections,
 }: {
-  title: string
-  highlight?: string
-  badge?: string
-  intro?: string
-  sections: ArticleSection[]
+  title: string;
+  highlight?: string;
+  badge?: string;
+  intro?: string;
+  sections: ArticleSection[];
 }) {
   // Gold lead + white highlight. If no highlight is passed, split the title in half.
-  let lead = title.trim()
-  let accent = highlight?.trim() ?? ""
+  let lead = title.trim();
+  let accent = highlight?.trim() ?? "";
   if (!accent) {
-    const words = lead.split(/\s+/)
-    const splitAt = Math.ceil(words.length / 2)
-    lead = words.slice(0, splitAt).join(" ")
-    accent = words.slice(splitAt).join(" ")
+    const words = lead.split(/\s+/);
+    const splitAt = Math.ceil(words.length / 2);
+    lead = words.slice(0, splitAt).join(" ");
+    accent = words.slice(splitAt).join(" ");
   }
 
   return (
@@ -218,11 +227,13 @@ export default function ToolArticle({
 
         <div className="p-5 sm:p-8 lg:p-10">
           {intro && (
-  <Paragraphs
-    items={intro.split(/\n\s*\n/).filter((paragraph) => paragraph.trim())}
-    className="space-y-3"
-  />
-)}
+            <Paragraphs
+              items={intro
+                .split(/\n\s*\n/)
+                .filter((paragraph) => paragraph.trim())}
+              className="space-y-3"
+            />
+          )}
 
           {sections.map((section) => (
             <section
@@ -239,7 +250,10 @@ export default function ToolArticle({
               {section.numbered && (
                 <ol className="mt-3 space-y-2">
                   {section.numbered.map((item, index) => (
-                    <li key={item} className={`flex items-start gap-3 ${bodyText}`}>
+                    <li
+                      key={item}
+                      className={`flex items-start gap-3 ${bodyText}`}
+                    >
                       <span
                         aria-hidden="true"
                         className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald text-xs font-semibold text-white"
@@ -275,5 +289,5 @@ export default function ToolArticle({
         </div>
       </article>
     </section>
-  )
+  );
 }

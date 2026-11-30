@@ -49,6 +49,10 @@ export const metadata: Metadata = {
   publisher: SITE_NAME,
   category: "religion",
 
+  verification: {
+    google: "lqc79olDSrAeqaflIZND_GYZYHpMIt7vBEvOMO1ap1E",
+  },
+
   // Explicitly mapping your custom icon files from the public folder
   icons: {
     icon: [
