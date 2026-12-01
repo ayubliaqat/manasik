@@ -89,6 +89,33 @@ function ToolbarButton({
   )
 }
 
+/**
+ * Table menu item. Also lives outside the editor component.
+ */
+function TableMenuItem({
+  onClick,
+  children,
+  danger,
+}: {
+  onClick: () => void
+  children: React.ReactNode
+  danger?: boolean
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`w-full text-left px-3 py-1.5 text-xs flex items-center gap-1.5 ${
+        danger
+          ? "text-red-600 hover:bg-red-50"
+          : "text-charcoal hover:bg-soft-beige/60"
+      }`}
+    >
+      {children}
+    </button>
+  )
+}
+
 export function TiptapEditor({
   content,
   onChange,
@@ -118,13 +145,40 @@ export function TiptapEditor({
 
       CharacterCount,
 
+      /**
+       * TABLE
+       * Header row  : deep teal with white text
+       * Body rows   : white, emerald tint, white, emerald tint...
+       * (The header is row 1, so the first data row is row 2 = white.)
+       * These classes are saved in the post HTML, so the public page
+       * and the preview page show the same colors.
+       */
       Table.configure({
         resizable: true,
+        HTMLAttributes: {
+          class: "w-full border-collapse text-left text-sm",
+        },
       }),
 
-      TableRow,
-      TableCell,
-      TableHeader,
+      TableRow.configure({
+        HTMLAttributes: {
+          class: "odd:!bg-emerald/10 even:!bg-white",
+        },
+      }),
+
+      TableHeader.configure({
+        HTMLAttributes: {
+          class:
+            "!bg-deep-teal !px-4 !py-3 !text-left !align-middle !font-semibold !text-white !border-0 [&_p]:!m-0 [&_p]:!text-white",
+        },
+      }),
+
+      TableCell.configure({
+        HTMLAttributes: {
+          class:
+            "!px-4 !py-3 !align-middle !text-charcoal !border-0 [&_p]:!m-0 [&_p]:!text-charcoal",
+        },
+      }),
 
       Underline,
 
@@ -147,7 +201,10 @@ export function TiptapEditor({
     editorProps: {
       attributes: {
         class:
-          "prose prose-sm max-w-none focus:outline-none min-h-[360px] text-charcoal prose-headings:text-charcoal prose-a:text-emerald prose-table:border prose-td:border prose-th:border prose-td:border-soft-beige prose-th:border-soft-beige prose-th:bg-soft-beige/50",
+          "prose prose-sm max-w-none focus:outline-none min-h-[360px] text-charcoal prose-headings:text-charcoal prose-a:text-emerald " +
+          // table wrapper scrolls sideways instead of breaking the layout
+          "[&_.tableWrapper]:my-3 [&_.tableWrapper]:overflow-x-auto [&_.tableWrapper]:rounded-xl [&_.tableWrapper]:border [&_.tableWrapper]:border-deep-teal/20 [&_.tableWrapper]:bg-white " +
+          "[&_table]:!my-0 [&_table]:!w-full [&_table]:!border-collapse",
       },
     },
 
@@ -249,9 +306,8 @@ export function TiptapEditor({
         }}
       />
 
-      {/* Toolbar */}
       {/* Sticky Toolbar */}
-<div className="sticky top-[49px] z-30 flex items-center gap-0.5 flex-wrap border-b border-soft-beige bg-soft-beige px-2 py-1.5">
+      <div className="sticky top-[49px] z-30 flex items-center gap-0.5 flex-wrap border-b border-soft-beige bg-soft-beige px-2 py-1.5">
         {/* Heading */}
         <select
           value={currentHeadingValue()}
@@ -271,9 +327,7 @@ export function TiptapEditor({
         <ToolbarButton
           title="Bold"
           active={tiptapEditor.isActive("bold")}
-          onClick={() =>
-            tiptapEditor.chain().focus().toggleBold().run()
-          }
+          onClick={() => tiptapEditor.chain().focus().toggleBold().run()}
         >
           <Bold className="h-3.5 w-3.5" />
         </ToolbarButton>
@@ -281,9 +335,7 @@ export function TiptapEditor({
         <ToolbarButton
           title="Italic"
           active={tiptapEditor.isActive("italic")}
-          onClick={() =>
-            tiptapEditor.chain().focus().toggleItalic().run()
-          }
+          onClick={() => tiptapEditor.chain().focus().toggleItalic().run()}
         >
           <Italic className="h-3.5 w-3.5" />
         </ToolbarButton>
@@ -291,9 +343,7 @@ export function TiptapEditor({
         <ToolbarButton
           title="Underline"
           active={tiptapEditor.isActive("underline")}
-          onClick={() =>
-            tiptapEditor.chain().focus().toggleUnderline().run()
-          }
+          onClick={() => tiptapEditor.chain().focus().toggleUnderline().run()}
         >
           <UnderlineIcon className="h-3.5 w-3.5" />
         </ToolbarButton>
@@ -301,9 +351,7 @@ export function TiptapEditor({
         <ToolbarButton
           title="Strikethrough"
           active={tiptapEditor.isActive("strike")}
-          onClick={() =>
-            tiptapEditor.chain().focus().toggleStrike().run()
-          }
+          onClick={() => tiptapEditor.chain().focus().toggleStrike().run()}
         >
           <Strikethrough className="h-3.5 w-3.5" />
         </ToolbarButton>
@@ -311,9 +359,7 @@ export function TiptapEditor({
         <ToolbarButton
           title="Highlight"
           active={tiptapEditor.isActive("highlight")}
-          onClick={() =>
-            tiptapEditor.chain().focus().toggleHighlight().run()
-          }
+          onClick={() => tiptapEditor.chain().focus().toggleHighlight().run()}
         >
           <Highlighter className="h-3.5 w-3.5" />
         </ToolbarButton>
@@ -321,9 +367,7 @@ export function TiptapEditor({
         <ToolbarButton
           title="Subscript"
           active={tiptapEditor.isActive("subscript")}
-          onClick={() =>
-            tiptapEditor.chain().focus().toggleSubscript().run()
-          }
+          onClick={() => tiptapEditor.chain().focus().toggleSubscript().run()}
         >
           <SubIcon className="h-3.5 w-3.5" />
         </ToolbarButton>
@@ -331,33 +375,25 @@ export function TiptapEditor({
         <ToolbarButton
           title="Superscript"
           active={tiptapEditor.isActive("superscript")}
-          onClick={() =>
-            tiptapEditor.chain().focus().toggleSuperscript().run()
-          }
+          onClick={() => tiptapEditor.chain().focus().toggleSuperscript().run()}
         >
           <SupIcon className="h-3.5 w-3.5" />
         </ToolbarButton>
 
         <div className="w-px h-5 bg-soft-beige mx-1" />
 
-        {/* Alignment */}
+        {/* Alignment (works for paragraphs, headings and text inside table cells) */}
         <ToolbarButton
           title="Align Left"
-          active={tiptapEditor.isActive({
-            textAlign: "left",
-          })}
-          onClick={() =>
-            tiptapEditor.chain().focus().setTextAlign("left").run()
-          }
+          active={tiptapEditor.isActive({ textAlign: "left" })}
+          onClick={() => tiptapEditor.chain().focus().setTextAlign("left").run()}
         >
           <AlignLeft className="h-3.5 w-3.5" />
         </ToolbarButton>
 
         <ToolbarButton
           title="Align Center"
-          active={tiptapEditor.isActive({
-            textAlign: "center",
-          })}
+          active={tiptapEditor.isActive({ textAlign: "center" })}
           onClick={() =>
             tiptapEditor.chain().focus().setTextAlign("center").run()
           }
@@ -367,9 +403,7 @@ export function TiptapEditor({
 
         <ToolbarButton
           title="Align Right"
-          active={tiptapEditor.isActive({
-            textAlign: "right",
-          })}
+          active={tiptapEditor.isActive({ textAlign: "right" })}
           onClick={() =>
             tiptapEditor.chain().focus().setTextAlign("right").run()
           }
@@ -379,9 +413,7 @@ export function TiptapEditor({
 
         <ToolbarButton
           title="Justify"
-          active={tiptapEditor.isActive({
-            textAlign: "justify",
-          })}
+          active={tiptapEditor.isActive({ textAlign: "justify" })}
           onClick={() =>
             tiptapEditor.chain().focus().setTextAlign("justify").run()
           }
@@ -395,9 +427,7 @@ export function TiptapEditor({
         <ToolbarButton
           title="Bullet List"
           active={tiptapEditor.isActive("bulletList")}
-          onClick={() =>
-            tiptapEditor.chain().focus().toggleBulletList().run()
-          }
+          onClick={() => tiptapEditor.chain().focus().toggleBulletList().run()}
         >
           <List className="h-3.5 w-3.5" />
         </ToolbarButton>
@@ -405,9 +435,7 @@ export function TiptapEditor({
         <ToolbarButton
           title="Numbered List"
           active={tiptapEditor.isActive("orderedList")}
-          onClick={() =>
-            tiptapEditor.chain().focus().toggleOrderedList().run()
-          }
+          onClick={() => tiptapEditor.chain().focus().toggleOrderedList().run()}
         >
           <ListOrdered className="h-3.5 w-3.5" />
         </ToolbarButton>
@@ -415,9 +443,7 @@ export function TiptapEditor({
         <ToolbarButton
           title="Quote"
           active={tiptapEditor.isActive("blockquote")}
-          onClick={() =>
-            tiptapEditor.chain().focus().toggleBlockquote().run()
-          }
+          onClick={() => tiptapEditor.chain().focus().toggleBlockquote().run()}
         >
           <Quote className="h-3.5 w-3.5" />
         </ToolbarButton>
@@ -425,18 +451,14 @@ export function TiptapEditor({
         <ToolbarButton
           title="Code Block"
           active={tiptapEditor.isActive("codeBlock")}
-          onClick={() =>
-            tiptapEditor.chain().focus().toggleCodeBlock().run()
-          }
+          onClick={() => tiptapEditor.chain().focus().toggleCodeBlock().run()}
         >
           <Code className="h-3.5 w-3.5" />
         </ToolbarButton>
 
         <ToolbarButton
           title="Horizontal Rule"
-          onClick={() =>
-            tiptapEditor.chain().focus().setHorizontalRule().run()
-          }
+          onClick={() => tiptapEditor.chain().focus().setHorizontalRule().run()}
         >
           <Minus className="h-3.5 w-3.5" />
         </ToolbarButton>
@@ -451,11 +473,7 @@ export function TiptapEditor({
             const url = window.prompt("Enter URL")
 
             if (url) {
-              tiptapEditor
-                .chain()
-                .focus()
-                .setLink({ href: url })
-                .run()
+              tiptapEditor.chain().focus().setLink({ href: url }).run()
             }
           }}
         >
@@ -481,6 +499,7 @@ export function TiptapEditor({
         <div className="relative">
           <ToolbarButton
             title="Table"
+            active={tiptapEditor.isActive("table")}
             onClick={() => setTableMenuOpen((open) => !open)}
           >
             <TableIcon className="h-3.5 w-3.5" />
@@ -488,98 +507,58 @@ export function TiptapEditor({
 
           {tableMenuOpen && (
             <div className="absolute z-20 top-9 left-0 w-48 rounded-xl border border-soft-beige bg-card shadow-lg py-1.5">
-              <button
-                type="button"
+              <TableMenuItem
                 onClick={() => {
                   tiptapEditor
                     .chain()
                     .focus()
-                    .insertTable({
-                      rows: 3,
-                      cols: 3,
-                      withHeaderRow: true,
-                    })
+                    .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
                     .run()
 
                   setTableMenuOpen(false)
                 }}
-                className="w-full text-left px-3 py-1.5 text-xs text-charcoal hover:bg-soft-beige/60"
               >
                 Insert 3x3 table
-              </button>
+              </TableMenuItem>
 
-              <button
-                type="button"
-                onClick={() => {
-                  tiptapEditor
-                    .chain()
-                    .focus()
-                    .addRowAfter()
-                    .run()
-                }}
-                className="w-full text-left px-3 py-1.5 text-xs text-charcoal hover:bg-soft-beige/60"
+              <TableMenuItem
+                onClick={() => tiptapEditor.chain().focus().addRowAfter().run()}
               >
                 Add row
-              </button>
+              </TableMenuItem>
 
-              <button
-                type="button"
-                onClick={() => {
-                  tiptapEditor
-                    .chain()
-                    .focus()
-                    .addColumnAfter()
-                    .run()
-                }}
-                className="w-full text-left px-3 py-1.5 text-xs text-charcoal hover:bg-soft-beige/60"
+              <TableMenuItem
+                onClick={() =>
+                  tiptapEditor.chain().focus().addColumnAfter().run()
+                }
               >
                 Add column
-              </button>
+              </TableMenuItem>
 
-              <button
-                type="button"
-                onClick={() => {
-                  tiptapEditor
-                    .chain()
-                    .focus()
-                    .deleteRow()
-                    .run()
-                }}
-                className="w-full text-left px-3 py-1.5 text-xs text-charcoal hover:bg-soft-beige/60"
+              <TableMenuItem
+                onClick={() => tiptapEditor.chain().focus().deleteRow().run()}
               >
                 Delete row
-              </button>
+              </TableMenuItem>
 
-              <button
-                type="button"
-                onClick={() => {
-                  tiptapEditor
-                    .chain()
-                    .focus()
-                    .deleteColumn()
-                    .run()
-                }}
-                className="w-full text-left px-3 py-1.5 text-xs text-charcoal hover:bg-soft-beige/60"
+              <TableMenuItem
+                onClick={() =>
+                  tiptapEditor.chain().focus().deleteColumn().run()
+                }
               >
                 Delete column
-              </button>
+              </TableMenuItem>
 
-              <button
-                type="button"
+              <TableMenuItem
+                danger
                 onClick={() => {
-                  tiptapEditor
-                    .chain()
-                    .focus()
-                    .deleteTable()
-                    .run()
-
+                  tiptapEditor.chain().focus().deleteTable().run()
                   setTableMenuOpen(false)
                 }}
-                className="w-full text-left px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 flex items-center gap-1.5"
               >
                 <Trash2 className="h-3 w-3" />
                 Delete table
-              </button>
+              </TableMenuItem>
             </div>
           )}
         </div>
@@ -589,18 +568,14 @@ export function TiptapEditor({
         {/* Undo / Redo */}
         <ToolbarButton
           title="Undo"
-          onClick={() =>
-            tiptapEditor.chain().focus().undo().run()
-          }
+          onClick={() => tiptapEditor.chain().focus().undo().run()}
         >
           <Undo className="h-3.5 w-3.5" />
         </ToolbarButton>
 
         <ToolbarButton
           title="Redo"
-          onClick={() =>
-            tiptapEditor.chain().focus().redo().run()
-          }
+          onClick={() => tiptapEditor.chain().focus().redo().run()}
         >
           <Redo className="h-3.5 w-3.5" />
         </ToolbarButton>

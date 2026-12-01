@@ -15,6 +15,12 @@ export const revalidate = 300
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "")
 
+// Table colors: same as the editor and the admin preview.
+const TABLE_HEADER_BG = "#063f3a" // deep-teal
+const TABLE_ROW_ODD = "#ffffff"
+const TABLE_ROW_EVEN = "#e6f2ef" // emerald (#087f5b) at ~10% on white
+const TABLE_TEXT = "#172b2a" // charcoal
+
 // Pre-render every published post at build time.
 // New posts not yet built are rendered on first visit, then cached.
 export async function generateStaticParams() {
@@ -91,20 +97,73 @@ function cleanLinks(html: string): string {
   )
 }
 
-// Removes inline styles / fixed widths / colors the editor adds to table markup
-// (these override the Tailwind classes), then wraps each table in a full-width
-// scroll container.
-function wrapTablesForMobileScroll(html: string): string {
+/**
+ * TipTap saves the header row inside <tbody>. Move it into <thead>
+ * so the body rows are counted correctly.
+ */
+function ensureThead(inner: string): string {
+  if (/<thead\b/i.test(inner)) return inner
+
+  const firstRow = inner.match(/<tr\b[^>]*>[\s\S]*?<\/tr>/i)?.[0]
+  if (!firstRow || !/<th\b/i.test(firstRow)) return inner
+
+  const rest = inner.replace(firstRow, "")
+  const idx = rest.search(/<tbody\b|<tr\b/i)
+  if (idx === -1) return inner
+
+  const hasTbody = /^<tbody\b/i.test(rest.slice(idx))
+  const body = hasTbody ? rest.slice(idx) : `<tbody>${rest.slice(idx)}</tbody>`
+
+  return `${rest.slice(0, idx)}<thead>${firstRow}</thead>${body}`
+}
+
+/**
+ * Adds CSS to a tag's attributes. If the tag already has a style
+ * (for example text-align from the editor), the CSS is merged into it.
+ */
+function addStyle(attrs: string, css: string): string {
+  const styleMatch = attrs.match(/\sstyle\s*=\s*("([^"]*)"|'([^']*)')/i)
+
+  if (styleMatch) {
+    const existing = (styleMatch[2] ?? styleMatch[3] ?? "").trim()
+    const separator = existing && !existing.endsWith(";") ? ";" : ""
+    return attrs.replace(
+      styleMatch[0],
+      ` style="${existing}${separator}${css}"`
+    )
+  }
+
+  return `${attrs} style="${css}"`
+}
+
+/**
+ * Cleans the editor's table markup, moves the header into <thead>,
+ * applies the colors inline, and wraps each table in a scroll box.
+ *
+ * Colors:
+ *   header row  -> deep teal, white text
+ *   body rows   -> white, emerald tint, white, emerald tint ...
+ * Text alignment set in the editor (left/center/right/justify) is kept.
+ */
+function styleTables(html: string): string {
   const stripAttrs = (attrs: string) =>
     attrs.replace(
       /\s(?:style|width|height|bgcolor|colwidth|align|valign)\s*=\s*("[^"]*"|'[^']*')/gi,
       ""
     )
 
+  // Recolor paragraphs and inline tags inside a cell, keeping their text-align.
+  const styleInner = (inner: string, color: string) =>
+    inner.replace(
+      /<(p|strong|b|em|i|span)(\s[^>]*)?>/gi,
+      (_m, tag: string, a: string | undefined) =>
+        `<${tag}${addStyle(a ?? "", `color:${color} !important;margin:0 !important;`)}>`
+    )
+
   return html.replace(
     /<table(\s[^>]*)?>([\s\S]*?)<\/table>/gi,
-    (_match, attrs: string | undefined, innerHtml: string) => {
-      const cleanInner = innerHtml
+    (_match, _attrs: string | undefined, innerHtml: string) => {
+      const cleaned = innerHtml
         .replace(/<colgroup[\s\S]*?<\/colgroup>/gi, "")
         .replace(/<col\b[^>]*>/gi, "")
         .replace(
@@ -113,9 +172,41 @@ function wrapTablesForMobileScroll(html: string): string {
             `<${tag}${a ? stripAttrs(a) : ""}>`
         )
 
-      const cleanAttrs = attrs ? stripAttrs(attrs) : ""
+      const withThead = ensureThead(cleaned)
 
-      return `<div class="my-5 w-full max-w-full overflow-x-auto overscroll-x-contain rounded-xl border border-deep-teal/20 bg-white shadow-[0_2px_10px_rgba(6,63,58,0.08)] [-webkit-overflow-scrolling:touch]"><table${cleanAttrs}>${cleanInner}</table></div>`
+      let bodyRow = 0
+
+      const colored = withThead
+        .replace(
+          /<th(\s[^>]*)?>([\s\S]*?)<\/th>/gi,
+          (_m, a: string | undefined, inner: string) =>
+            `<th${addStyle(
+              a ?? "",
+              `background-color:${TABLE_HEADER_BG} !important;color:#ffffff !important;padding:12px 16px;font-weight:600;text-align:left;vertical-align:middle;border:0;`
+            )}>${styleInner(inner, "#ffffff")}</th>`
+        )
+        .replace(
+          /<tr(\s[^>]*)?>([\s\S]*?)<\/tr>/gi,
+          (match, a: string | undefined, inner: string) => {
+            if (/<th\b/i.test(inner)) return match // header row
+
+            const bg = bodyRow % 2 === 0 ? TABLE_ROW_ODD : TABLE_ROW_EVEN
+            bodyRow += 1
+
+            const cells = inner.replace(
+              /<td(\s[^>]*)?>([\s\S]*?)<\/td>/gi,
+              (_c, ca: string | undefined, content: string) =>
+                `<td${addStyle(
+                  ca ?? "",
+                  `background-color:${bg} !important;color:${TABLE_TEXT};padding:12px 16px;vertical-align:middle;border:0;`
+                )}>${styleInner(content, TABLE_TEXT)}</td>`
+            )
+
+            return `<tr${a ?? ""}>${cells}</tr>`
+          }
+        )
+
+      return `<div class="blog-table my-5 w-full max-w-full overflow-x-auto overscroll-x-contain rounded-xl border border-deep-teal/20 bg-white shadow-[0_2px_10px_rgba(6,63,58,0.08)] [-webkit-overflow-scrolling:touch]"><table style="width:100%;min-width:520px;margin:0;border-collapse:collapse;text-align:left;font-size:14px;">${colored}</table></div>`
     }
   )
 }
@@ -420,11 +511,11 @@ export default async function PostPage({
   // Clean links (remove editor highlights / inline colors).
   const linksCleaned = cleanLinks(lazyContent)
 
-  // Clean + wrap each table without mutating stored HTML.
-  const tablesWrapped = wrapTablesForMobileScroll(linksCleaned)
+  // Clean, color and wrap each table without mutating stored HTML.
+  const tablesStyled = styleTables(linksCleaned)
 
   // Add heading ids and build the table of contents.
-  const { html: content, toc } = addHeadingIdsAndBuildToc(tablesWrapped)
+  const { html: content, toc } = addHeadingIdsAndBuildToc(tablesStyled)
 
   return (
     <div>
@@ -616,6 +707,10 @@ export default async function PostPage({
                 [&_mark]:!bg-transparent
                 [&_mark]:!text-inherit
 
+                [&_th_a]:!text-white
+                [&_th_a]:!decoration-white/60
+                [&_th_a:hover]:!text-gold-light
+
                 prose-strong:font-medium
                 prose-strong:text-charcoal
 
@@ -645,48 +740,8 @@ export default async function PostPage({
                 [&_hr]:my-6
                 [&_hr]:border-soft-beige
 
-                [&_table]:!m-0
-                [&_table]:!w-full
-                [&_table]:!min-w-[520px]
-                [&_table]:!table-auto
-                [&_table]:border-collapse
-                [&_table]:text-left
-                [&_table]:text-sm
-                sm:[&_table]:!min-w-full
-
                 [&_thead]:!border-0
-                [&_thead]:!bg-emerald
-
-                [&_th]:!bg-emerald
-                [&_th]:!px-4
-                [&_th]:!py-3
-                [&_th]:!text-left
-                [&_th]:!text-sm
-                [&_th]:!font-semibold
-                [&_th]:!text-white
-                [&_th]:!border-b-0
-                [&_th:not(:last-child)]:!border-r
-                [&_th:not(:last-child)]:!border-white/25
-                [&_th_*]:!m-0
-                [&_th_*]:!text-white
-                [&_th_a[href]]:!decoration-white/60
-
-                [&_td]:!border-b
-                [&_td]:!border-deep-teal/20
-                [&_td]:!px-4
-                [&_td]:!py-3
-                [&_td]:!align-top
-                [&_td]:!leading-6
-                [&_td]:!text-charcoal
-                [&_td:not(:last-child)]:!border-r
-                [&_td:not(:last-child)]:!border-deep-teal/20
-                [&_td:first-child]:!font-medium
-                [&_td_p]:!m-0
-
-                [&_tbody_tr]:!bg-white
-                [&_tbody_tr:nth-child(even)]:!bg-emerald/5
-                [&_tbody_tr:hover]:!bg-emerald/10
-                [&_tbody_tr:last-child_td]:!border-b-0
+                [&_tr]:!border-0
 
                 [&_code]:rounded
                 [&_code]:bg-soft-beige

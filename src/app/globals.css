@@ -135,3 +135,59 @@ h1, h2, h3, h4, h5, h6 {
     animation: none;
   }
 }
+/* ---------- Blog tables ---------- */
+.blog-table table {
+  width: 100%;
+  min-width: 280px;
+  margin: 0 !important;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.875rem;
+}
+
+/* Header row (works in thead, or in tbody if the editor skipped thead) */
+.blog-table thead tr,
+.blog-table tr:has(> th) {
+  background-color: var(--color-deep-teal) !important;
+}
+.blog-table th {
+  background-color: var(--color-deep-teal) !important;
+  color: #ffffff !important;
+  padding: 0.75rem 1rem !important;
+  font-weight: 600 !important;
+  border: 0 !important;
+}
+.blog-table th * {
+  color: #ffffff !important;
+  margin: 0 !important;
+}
+
+/* Body cells */
+.blog-table td {
+  padding: 0.75rem 1rem !important;
+  color: var(--color-charcoal) !important;
+  vertical-align: middle;
+  border: 0 !important;
+}
+.blog-table td p {
+  margin: 0 !important;
+}
+.blog-table td:first-child {
+  font-weight: 500;
+}
+
+/* Stripes: white, emerald tint, white, emerald tint... */
+.blog-table tbody tr:nth-child(odd) td {
+  background-color: #ffffff !important;
+}
+.blog-table tbody tr:nth-child(even) td {
+  background-color: color-mix(in srgb, var(--color-emerald) 12%, white) !important;
+}
+
+/* Fallback: if the header row ended up inside tbody, shift the stripes by one */
+.blog-table tbody:has(> tr:first-child > th) tr:nth-child(odd) td {
+  background-color: color-mix(in srgb, var(--color-emerald) 12%, white) !important;
+}
+.blog-table tbody:has(> tr:first-child > th) tr:nth-child(even) td {
+  background-color: #ffffff !important;
+}
