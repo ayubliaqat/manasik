@@ -679,6 +679,35 @@ export async function getPostById(postId: string) {
 }
 
 /**
+ * Get a post by ID for admin preview.
+ * Editors and admins can preview any post.
+ * Authors can preview their own posts.
+ */
+export async function getPostForPreview(postId: string) {
+  const caller = await getCaller()
+
+  const [post] = await db
+    .select()
+    .from(posts)
+    .where(eq(posts.id, postId))
+    .limit(1)
+
+  if (!post) {
+    return null
+  }
+
+  const canPreviewAny = can(caller.role, "posts:edit:any")
+  const canPreviewOwn =
+    can(caller.role, "posts:edit:own") &&
+    post.authorId === caller.id
+
+  if (!canPreviewAny && !canPreviewOwn) {
+    return null
+  }
+
+  return post
+}
+/**
  * Resolve an old slug to the current post slug.
  */
 export async function resolveOldSlug(oldSlug: string) {

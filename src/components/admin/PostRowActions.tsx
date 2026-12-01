@@ -1,9 +1,9 @@
-﻿"use client"
+﻿"use client";
 
-import { useState, useTransition } from "react"
-import Link from "next/link"
-import { Trash2, Loader2, Pencil, Eye } from "lucide-react"
-import { deletePost } from "@/app/admin/blog/actions"
+import { useState, useTransition } from "react";
+import Link from "next/link";
+import { Trash2, Loader2, Pencil, Eye } from "lucide-react";
+import { deletePost } from "@/app/admin/blog/actions";
 
 export function PostRowActions({
   postId,
@@ -11,46 +11,43 @@ export function PostRowActions({
   canEdit,
   canDelete,
 }: {
-  postId: string
-  slug: string
-  canEdit: boolean
-  canDelete: boolean
+  postId: string;
+  slug: string;
+  canEdit: boolean;
+  canDelete: boolean;
 }) {
-  const [isPending, startTransition] = useTransition()
-  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [isPending, startTransition] = useTransition();
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   function handleDelete() {
     if (!confirmDelete) {
-      setConfirmDelete(true)
+      setConfirmDelete(true);
 
       setTimeout(() => {
-        setConfirmDelete(false)
-      }, 3000)
+        setConfirmDelete(false);
+      }, 3000);
 
-      return
+      return;
     }
 
     startTransition(() => {
-      deletePost(postId)
-    })
+      deletePost(postId);
+    });
   }
 
   const iconBtn =
-    "inline-flex items-center justify-center h-7 w-7 shrink-0 rounded-full border border-emerald/25 text-muted-teal transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald/40"
+    "inline-flex items-center justify-center h-7 w-7 shrink-0 rounded-full border border-emerald/25 text-muted-teal transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald/40";
 
   return (
     <div className="flex items-center gap-1">
       <Link
-        href={`/blog/${slug}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        title="View post"
-        aria-label="View post"
+        href={`/admin/blog/${postId}/preview`}
+        title="Preview post"
+        aria-label="Preview post"
         className={`${iconBtn} hover:bg-soft-beige/70 hover:text-charcoal`}
       >
         <Eye className="h-3.5 w-3.5" aria-hidden="true" />
       </Link>
-
       {canEdit && (
         <Link
           href={`/admin/blog/${postId}/edit`}
@@ -67,7 +64,9 @@ export function PostRowActions({
           type="button"
           onClick={handleDelete}
           disabled={isPending}
-          title={confirmDelete ? "Click again to confirm delete" : "Delete post"}
+          title={
+            confirmDelete ? "Click again to confirm delete" : "Delete post"
+          }
           aria-label={confirmDelete ? "Confirm delete post" : "Delete post"}
           className={`${iconBtn} disabled:opacity-60 ${
             confirmDelete
@@ -83,5 +82,5 @@ export function PostRowActions({
         </button>
       )}
     </div>
-  )
+  );
 }
