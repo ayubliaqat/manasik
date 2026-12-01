@@ -1,70 +1,70 @@
-﻿"use client"
+﻿"use client";
 
-import { useState } from "react"
-import { useRouter } from "next/navigation"
-import type { PostFaq } from "@/db/schema"
-import PostFaqEditor from "@/components/Blog/post-faq-editor"
-import { EditorTabs, type TabId } from "./EditorTabs"
-import { ContentPanel } from "./ContentPanel"
-import { SeoPanel } from "./SeoPanel"
-import { SocialPanel } from "./SocialPanel"
-import { SchemaPanel } from "./SchemaPanel"
-import { PublishBox } from "./PublishBox"
-import { SeoAnalysisBox } from "./SeoAnalysisBox"
-import { createPost, updatePost } from "@/app/admin/blog/actions"
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import type { PostFaq } from "@/db/schema";
+import PostFaqEditor from "@/components/Blog/post-faq-editor";
+import { EditorTabs, type TabId } from "./EditorTabs";
+import { ContentPanel } from "./ContentPanel";
+import { SeoPanel } from "./SeoPanel";
+import { SocialPanel } from "./SocialPanel";
+import { SchemaPanel } from "./SchemaPanel";
+import { PublishBox } from "./PublishBox";
+import { SeoAnalysisBox } from "./SeoAnalysisBox";
+import { createPost, updatePost } from "@/app/admin/blog/actions";
 
 export type Category = {
-  id: string
-  name: string
-}
+  id: string;
+  name: string;
+};
 
-export type PostStatus = "draft" | "published" | "scheduled"
+export type PostStatus = "draft" | "published" | "scheduled";
 
 export type PostFormData = {
-  title: string
-  slug: string
-  excerpt: string
-  content: string
-  featuredImage: string
-  isFeatured: boolean
-  status: PostStatus
-  categoryId: string
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  featuredImage: string;
+  isFeatured: boolean;
+  status: PostStatus;
+  categoryId: string;
   // Tags typed by the user for this post (names, not ids)
-  tags: string[]
+  tags: string[];
 
   // Scheduling: local date and time from the picker, e.g. "2026-11-20T09:30".
   // The edit page passes an ISO string, which is converted below.
-  scheduledAt: string
+  scheduledAt: string;
 
   // FAQs
-  faqs: PostFaq[]
+  faqs: PostFaq[];
 
   // SEO
-  seoTitle: string
-  metaDescription: string
-  focusKeyphrase: string
-  keyphraseDensity: number
-  canonicalUrl: string
-  robotsIndex: string
-  robotsFollow: string
-  breadcrumbTitle: string
-  seoScore: number
-  readabilityScore: number
+  seoTitle: string;
+  metaDescription: string;
+  focusKeyphrase: string;
+  keyphraseDensity: number;
+  canonicalUrl: string;
+  robotsIndex: string;
+  robotsFollow: string;
+  breadcrumbTitle: string;
+  seoScore: number;
+  readabilityScore: number;
 
   // Open Graph
-  ogTitle: string
-  ogDescription: string
-  ogImage: string
+  ogTitle: string;
+  ogDescription: string;
+  ogImage: string;
 
   // Twitter
-  twitterTitle: string
-  twitterDescription: string
-  twitterImage: string
+  twitterTitle: string;
+  twitterDescription: string;
+  twitterImage: string;
 
   // Schema
-  schemaType: string
-  customSchema: string
-}
+  schemaType: string;
+  customSchema: string;
+};
 
 const emptyPost: PostFormData = {
   title: "",
@@ -102,7 +102,7 @@ const emptyPost: PostFormData = {
 
   schemaType: "BlogPosting",
   customSchema: "",
-}
+};
 
 function isRedirectError(error: unknown): boolean {
   return (
@@ -111,19 +111,19 @@ function isRedirectError(error: unknown): boolean {
     "digest" in error &&
     typeof (error as { digest: unknown }).digest === "string" &&
     (error as { digest: string }).digest.startsWith("NEXT_REDIRECT")
-  )
+  );
 }
 
 // Converts a saved ISO date into the local "YYYY-MM-DDTHH:mm" the picker needs
 function toLocalInputValue(iso: string | undefined): string {
-  if (!iso) return ""
+  if (!iso) return "";
 
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return ""
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
 
-  const pad = (n: number) => String(n).padStart(2, "0")
+  const pad = (n: number) => String(n).padStart(2, "0");
 
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
 export function PostEditor({
@@ -132,16 +132,16 @@ export function PostEditor({
   categories,
   canPublish = false,
 }: {
-  postId?: string
-  initialData?: Partial<PostFormData>
-  categories: Category[]
-  canPublish?: boolean
+  postId?: string;
+  initialData?: Partial<PostFormData>;
+  categories: Category[];
+  canPublish?: boolean;
 }) {
-  const router = useRouter()
+  const router = useRouter();
 
-  const [activeTab, setActiveTab] = useState<TabId>("content")
-  const [isSaving, setIsSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [activeTab, setActiveTab] = useState<TabId>("content");
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const [data, setData] = useState<PostFormData>({
     ...emptyPost,
@@ -154,31 +154,31 @@ export function PostEditor({
     faqs: initialData?.faqs ?? [],
     // Always a string, even if the edit page passes nothing for customSchema.
     customSchema: initialData?.customSchema ?? "",
-  })
+  });
 
   function update<K extends keyof PostFormData>(
     key: K,
-    value: PostFormData[K]
+    value: PostFormData[K],
   ) {
     setData((prev) => ({
       ...prev,
       [key]: value,
-    }))
+    }));
   }
 
   async function handleSave(status: PostStatus) {
-    setIsSaving(true)
-    setError(null)
+    setIsSaving(true);
+    setError(null);
 
-    const scheduledDate = data.scheduledAt ? new Date(data.scheduledAt) : null
+    const scheduledDate = data.scheduledAt ? new Date(data.scheduledAt) : null;
 
     if (
       status === "scheduled" &&
       (!scheduledDate || Number.isNaN(scheduledDate.getTime()))
     ) {
-      setError("Choose a date and time to schedule this post.")
-      setIsSaving(false)
-      return
+      setError("Choose a date and time to schedule this post.");
+      setIsSaving(false);
+      return;
     }
 
     const payload = {
@@ -190,43 +190,42 @@ export function PostEditor({
         status === "scheduled" && scheduledDate
           ? scheduledDate.toISOString()
           : null,
-    }
+    };
 
     try {
       if (postId) {
-        await updatePost(postId, payload)
+        await updatePost(postId, payload);
       } else {
-        await createPost(payload)
+        await createPost(payload);
       }
     } catch (err) {
       // Next.js redirect() throws internally.
       // Let that redirect continue normally.
       if (isRedirectError(err)) {
-        throw err
+        throw err;
       }
 
       setError(
         err instanceof Error
           ? err.message
-          : "Something went wrong. Please try again."
-      )
+          : "Something went wrong. Please try again.",
+      );
 
-      setIsSaving(false)
+      setIsSaving(false);
     }
   }
 
   function handleCancel() {
-    router.push("/admin/blog")
+    router.push("/admin/blog");
   }
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-[1fr_320px] gap-5 items-start">
       {/* Main editor column */}
-      <div className="rounded-2xl bg-card border border-soft-beige shadow-sm overflow-hidden">
-        <EditorTabs
-          activeTab={activeTab}
-          onChange={setActiveTab}
-        />
+      <div className="rounded-2xl bg-card border border-soft-beige shadow-sm">
+       <div className="sticky top-0 z-40 bg-card rounded-t-2xl border-b border-soft-beige">
+  <EditorTabs activeTab={activeTab} onChange={setActiveTab} />
+</div>
 
         <div className="p-6">
           {error && (
@@ -236,19 +235,12 @@ export function PostEditor({
           )}
 
           {activeTab === "content" && (
-            <ContentPanel
-              data={data}
-              update={update}
-              categories={categories}
-            />
+            <ContentPanel data={data} update={update} categories={categories} />
           )}
 
           {activeTab === "seo" && (
             <div className="space-y-8">
-              <SeoPanel
-                data={data}
-                update={update}
-              />
+              <SeoPanel data={data} update={update} />
 
               {/* FAQs: added by the SEO team, shown on the post page */}
               <div className="border-t border-soft-beige pt-6">
@@ -261,17 +253,11 @@ export function PostEditor({
           )}
 
           {activeTab === "social" && (
-            <SocialPanel
-              data={data}
-              update={update}
-            />
+            <SocialPanel data={data} update={update} />
           )}
 
           {activeTab === "schema" && (
-            <SchemaPanel
-              data={data}
-              update={update}
-            />
+            <SchemaPanel data={data} update={update} />
           )}
         </div>
       </div>
@@ -292,5 +278,5 @@ export function PostEditor({
         <SeoAnalysisBox data={data} />
       </div>
     </div>
-  )
+  );
 }

@@ -233,7 +233,7 @@ export function TiptapEditor({
   }
 
   return (
-    <div className="rounded-xl border border-soft-beige overflow-hidden">
+    <div className="rounded-xl border border-soft-beige overflow-visible">
       {/* Hidden image input */}
       <input
         ref={imageInputRef}
@@ -250,7 +250,8 @@ export function TiptapEditor({
       />
 
       {/* Toolbar */}
-      <div className="flex items-center gap-0.5 flex-wrap border-b border-soft-beige bg-soft-beige/30 px-2 py-1.5">
+      {/* Sticky Toolbar */}
+<div className="sticky top-[49px] z-30 flex items-center gap-0.5 flex-wrap border-b border-soft-beige bg-soft-beige px-2 py-1.5">
         {/* Heading */}
         <select
           value={currentHeadingValue()}
