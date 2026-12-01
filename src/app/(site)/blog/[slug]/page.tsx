@@ -7,12 +7,13 @@ import type { Metadata } from "next"
 import { and, desc, eq, ne } from "drizzle-orm"
 import { db } from "@/db"
 import { posts, categories, users } from "@/db/schema"
-import { ChevronRight } from "lucide-react"
-import MorePostsSlider from "@/components/Blog/more-posts-slider"
+import { ChevronRight, ListOrdered } from "lucide-react"
 import PostFaqSection from "@/components/Blog/post-faq-section"
 
 // Build post pages ahead of time and refresh them every 5 minutes.
 export const revalidate = 300
+
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "")
 
 // Pre-render every published post at build time.
 // New posts not yet built are rendered on first visit, then cached.
@@ -56,6 +57,132 @@ function parseCustomSchema(raw: string | null): object | null {
   }
 }
 
+// Makes a relative path absolute using the site URL. Absolute URLs are left alone.
+function toAbsoluteUrl(value: string): string {
+  if (/^https?:\/\//i.test(value)) {
+    return value
+  }
+
+  return `${SITE_URL}${value.startsWith("/") ? value : `/${value}`}`
+}
+
+// Cleans every link in the post body: keeps only href/target/rel/title/id,
+// and removes <mark>, <span>, <font>, <u> wrappers the editor puts inside links
+// (highlights / inline colors). The page CSS then styles the link.
+function cleanLinks(html: string): string {
+  return html.replace(
+    /<a(\s[^>]*)?>([\s\S]*?)<\/a>/gi,
+    (_match, attrs: string | undefined, inner: string) => {
+      const kept = attrs
+        ? (
+            attrs.match(
+              /\s(?:href|target|rel|title|id)\s*=\s*("[^"]*"|'[^']*')/gi
+            ) || []
+          ).join("")
+        : ""
+
+      const cleanInner = inner.replace(
+        /<\/?(?:mark|span|font|u)\b[^>]*>/gi,
+        ""
+      )
+
+      return `<a${kept}>${cleanInner}</a>`
+    }
+  )
+}
+
+// Removes inline styles / fixed widths / colors the editor adds to table markup
+// (these override the Tailwind classes), then wraps each table in a full-width
+// scroll container.
+function wrapTablesForMobileScroll(html: string): string {
+  const stripAttrs = (attrs: string) =>
+    attrs.replace(
+      /\s(?:style|width|height|bgcolor|colwidth|align|valign)\s*=\s*("[^"]*"|'[^']*')/gi,
+      ""
+    )
+
+  return html.replace(
+    /<table(\s[^>]*)?>([\s\S]*?)<\/table>/gi,
+    (_match, attrs: string | undefined, innerHtml: string) => {
+      const cleanInner = innerHtml
+        .replace(/<colgroup[\s\S]*?<\/colgroup>/gi, "")
+        .replace(/<col\b[^>]*>/gi, "")
+        .replace(
+          /<(thead|tbody|tfoot|tr|th|td)(\s[^>]*)?>/gi,
+          (_m, tag: string, a: string | undefined) =>
+            `<${tag}${a ? stripAttrs(a) : ""}>`
+        )
+
+      const cleanAttrs = attrs ? stripAttrs(attrs) : ""
+
+      return `<div class="my-5 w-full max-w-full overflow-x-auto overscroll-x-contain rounded-xl border border-deep-teal/20 bg-white shadow-[0_2px_10px_rgba(6,63,58,0.08)] [-webkit-overflow-scrolling:touch]"><table${cleanAttrs}>${cleanInner}</table></div>`
+    }
+  )
+}
+
+type TocItem = {
+  id: string
+  text: string
+  level: 2 | 3
+}
+
+function slugifyHeading(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/&[a-z0-9#]+;/gi, " ")
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+}
+
+// Adds an id to every h2/h3 in the post body (keeps existing ids)
+// and returns the table of contents built from those headings.
+function addHeadingIdsAndBuildToc(html: string): {
+  html: string
+  toc: TocItem[]
+} {
+  const toc: TocItem[] = []
+  const used = new Set<string>()
+
+  const result = html.replace(
+    /<h([23])(\b[^>]*)>([\s\S]*?)<\/h\1>/gi,
+    (_match, level: string, attrs: string, inner: string) => {
+      const text = inner
+        .replace(/<[^>]+>/g, "")
+        .replace(/&amp;/g, "&")
+        .replace(/&nbsp;/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+
+      if (!text) {
+        return `<h${level}${attrs}>${inner}</h${level}>`
+      }
+
+      const existing = attrs.match(/\sid=["']([^"']+)["']/i)
+      let id = existing ? existing[1] : slugifyHeading(text) || "section"
+
+      if (!existing) {
+        const base = id
+        let count = 2
+        while (used.has(id)) {
+          id = `${base}-${count}`
+          count += 1
+        }
+      }
+
+      used.add(id)
+      toc.push({ id, text, level: Number(level) as 2 | 3 })
+
+      return existing
+        ? `<h${level}${attrs}>${inner}</h${level}>`
+        : `<h${level}${attrs} id="${id}">${inner}</h${level}>`
+    }
+  )
+
+  return { html: result, toc }
+}
+
 // cache() makes generateMetadata and the page share ONE database query.
 const getPost = cache(async (slug: string) => {
   const [post] = await db
@@ -69,6 +196,7 @@ const getPost = cache(async (slug: string) => {
       status: posts.status,
       seoTitle: posts.seoTitle,
       metaDescription: posts.metaDescription,
+      focusKeyphrase: posts.focusKeyphrase,
       canonicalUrl: posts.canonicalUrl,
       robotsIndex: posts.robotsIndex,
       robotsFollow: posts.robotsFollow,
@@ -95,7 +223,7 @@ const getPost = cache(async (slug: string) => {
   return post
 })
 
-// All other published posts (newest first), for the "You May Also Like" cards.
+// Other published posts (newest first) for the related posts section.
 // Only the fields the cards need are selected.
 async function getOtherPosts(currentSlug: string) {
   return db
@@ -108,6 +236,7 @@ async function getOtherPosts(currentSlug: string) {
     .from(posts)
     .where(and(eq(posts.status, "published"), ne(posts.slug, currentSlug)))
     .orderBy(desc(posts.publishedAt))
+    .limit(6)
 }
 
 export async function generateMetadata({
@@ -127,6 +256,7 @@ export async function generateMetadata({
   return {
     title: post.seoTitle || post.title,
     description: post.metaDescription || post.excerpt || undefined,
+    keywords: post.focusKeyphrase || undefined,
     alternates: { canonical: canonicalUrl },
     robots: {
       index: post.robotsIndex !== "noindex",
@@ -168,6 +298,70 @@ export async function generateMetadata({
   }
 }
 
+type RelatedPost = {
+  id: number | string
+  title: string
+  slug: string
+  featuredImage: string | null
+}
+
+// Simple, compact table of contents: no numbers, H3 slightly indented.
+function TocList({ toc }: { toc: TocItem[] }) {
+  return (
+    <ul className="space-y-0.5">
+      {toc.map((item) => (
+        <li key={item.id} className={item.level === 3 ? "pl-4" : ""}>
+          <a
+            href={`#${item.id}`}
+            className="flex items-start gap-2 py-0.5 text-sm leading-snug text-charcoal transition-colors hover:text-emerald"
+          >
+            <span
+              aria-hidden="true"
+              className={`mt-[7px] shrink-0 rounded-full bg-emerald ${
+                item.level === 3 ? "h-1 w-1 opacity-60" : "h-1.5 w-1.5"
+              }`}
+            />
+            <span className={item.level === 2 ? "font-medium" : ""}>
+              {item.text}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function RelatedPostsList({ items }: { items: RelatedPost[] }) {
+  return (
+    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {items.map((item) => (
+        <li key={item.id}>
+          <Link
+            href={`/blog/${item.slug}`}
+            className="group flex items-center gap-3 rounded-xl p-1.5 transition-colors hover:bg-emerald/5"
+          >
+            <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-lg bg-soft-beige">
+              {item.featuredImage && (
+                <Image
+                  src={item.featuredImage}
+                  alt={item.title}
+                  fill
+                  sizes="80px"
+                  className="object-cover"
+                />
+              )}
+            </div>
+
+            <span className="line-clamp-3 text-sm font-medium leading-snug text-charcoal transition-colors group-hover:text-emerald">
+              {item.title}
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export default async function PostPage({
   params,
 }: {
@@ -183,12 +377,29 @@ export default async function PostPage({
     notFound()
   }
 
+  const pageUrl = toAbsoluteUrl(post.canonicalUrl || `/blog/${post.slug}`)
+  const imageUrl = post.featuredImage
+    ? toAbsoluteUrl(post.featuredImage)
+    : post.ogImage
+      ? toAbsoluteUrl(post.ogImage)
+      : undefined
+
+  // Default schema: website URL, blog type, title, meta description, focus keyword, image URL.
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": post.schemaType || "BlogPosting",
-    headline: post.title,
+    "@id": `${pageUrl}#article`,
+    url: pageUrl,
+    mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
+    isPartOf: SITE_URL
+      ? { "@type": "WebSite", url: SITE_URL }
+      : undefined,
+    headline: post.seoTitle || post.title,
+    name: post.title,
     description: post.metaDescription || post.excerpt || undefined,
-    image: post.featuredImage || undefined,
+    keywords: post.focusKeyphrase || undefined,
+    image: imageUrl,
+    articleSection: post.categoryName || undefined,
     datePublished: post.publishedAt
       ? new Date(post.publishedAt).toISOString()
       : undefined,
@@ -201,10 +412,19 @@ export default async function PostPage({
   const customJsonLd = parseCustomSchema(post.customSchema)
 
   // Lazy-load images inside the post body so they don't block the page.
-  const content = post.content.replace(
+  const lazyContent = post.content.replace(
     /<img(?![^>]*\sloading=)/gi,
     '<img loading="lazy" decoding="async"'
   )
+
+  // Clean links (remove editor highlights / inline colors).
+  const linksCleaned = cleanLinks(lazyContent)
+
+  // Clean + wrap each table without mutating stored HTML.
+  const tablesWrapped = wrapTablesForMobileScroll(linksCleaned)
+
+  // Add heading ids and build the table of contents.
+  const { html: content, toc } = addHeadingIdsAndBuildToc(tablesWrapped)
 
   return (
     <div>
@@ -306,7 +526,7 @@ export default async function PostPage({
             />
           )}
 
-          <div className="mx-auto max-w-4xl">
+          <div className="mx-auto w-full min-w-0 max-w-4xl">
             {/* Back button above the image */}
             <div className="mb-4">
               <Link
@@ -329,6 +549,26 @@ export default async function PostPage({
                   className="object-cover"
                 />
               </div>
+            )}
+
+            {/* Table of contents: the only one, right after the featured image */}
+            {toc.length > 0 && (
+              <nav
+                aria-label="Table of contents"
+                className="mb-6 overflow-hidden rounded-2xl border border-deep-teal/20 bg-white shadow-[0_2px_10px_rgba(6,63,58,0.08)]"
+              >
+                <div className="flex items-center gap-2 bg-deep-teal px-4 py-2.5 text-sm font-semibold text-white">
+                  <ListOrdered
+                    className="h-4 w-4 shrink-0 text-gold-light"
+                    aria-hidden="true"
+                  />
+                  Table of Contents
+                </div>
+
+                <div className="px-4 py-3">
+                  <TocList toc={toc} />
+                </div>
+              </nav>
             )}
 
             <div
@@ -358,11 +598,23 @@ export default async function PostPage({
                 prose-h4:mb-2
                 prose-h4:mt-4
 
-                prose-a:font-normal
-                prose-a:text-emerald
-                prose-a:no-underline
-                hover:prose-a:text-rich-emerald
-                hover:prose-a:underline
+                [&_h2]:scroll-mt-24
+                [&_h3]:scroll-mt-24
+
+                [&_a]:!font-semibold
+                [&_a]:!text-emerald
+                [&_a]:!bg-transparent
+                [&_a]:!underline
+                [&_a]:!decoration-gold
+                [&_a]:!decoration-2
+                [&_a]:!underline-offset-4
+                [&_a]:transition-colors
+                [&_a:hover]:!text-deep-teal
+                [&_a_*]:!text-inherit
+                [&_a_*]:!bg-transparent
+                [&_a_*]:!font-semibold
+                [&_mark]:!bg-transparent
+                [&_mark]:!text-inherit
 
                 prose-strong:font-medium
                 prose-strong:text-charcoal
@@ -393,46 +645,48 @@ export default async function PostPage({
                 [&_hr]:my-6
                 [&_hr]:border-soft-beige
 
-                [&_table]:my-5
-                [&_table]:w-full
-                [&_table]:border-separate
-                [&_table]:border-spacing-0
-                [&_table]:rounded-xl
-                [&_table]:border
-                [&_table]:border-emerald/30
-                [&_table]:shadow-[0_10px_30px_rgba(8,127,91,0.10)]
+                [&_table]:!m-0
+                [&_table]:!w-full
+                [&_table]:!min-w-[520px]
+                [&_table]:!table-auto
+                [&_table]:border-collapse
+                [&_table]:text-left
+                [&_table]:text-sm
+                sm:[&_table]:!min-w-full
 
-                [&_th]:border-b
-                [&_th]:border-emerald/40
-                [&_th]:bg-deep-teal
-                [&_th]:px-4
-                [&_th]:py-2.5
-                [&_th]:text-left
-                [&_th]:text-xs
-                [&_th]:font-medium
-                [&_th]:uppercase
-                [&_th]:tracking-wider
-                [&_th]:text-warm-white
-                [&_th:not(:last-child)]:border-r
-                [&_th_p]:m-0
+                [&_thead]:!border-0
+                [&_thead]:!bg-emerald
 
-                [&_td]:border-b
-                [&_td]:border-emerald/20
-                [&_td]:px-4
-                [&_td]:py-2.5
-                [&_td]:text-sm
-                [&_td]:leading-6
-                [&_td:not(:last-child)]:border-r
-                [&_td_p]:m-0
+                [&_th]:!bg-emerald
+                [&_th]:!px-4
+                [&_th]:!py-3
+                [&_th]:!text-left
+                [&_th]:!text-sm
+                [&_th]:!font-semibold
+                [&_th]:!text-white
+                [&_th]:!border-b-0
+                [&_th:not(:last-child)]:!border-r
+                [&_th:not(:last-child)]:!border-white/25
+                [&_th_*]:!m-0
+                [&_th_*]:!text-white
+                [&_th_a[href]]:!decoration-white/60
 
-                [&_tbody_tr:last-child_td]:border-b-0
-                [&_tbody_tr:nth-child(even)_td]:bg-emerald/5
-                [&_tbody_tr:hover_td]:bg-emerald/10
+                [&_td]:!border-b
+                [&_td]:!border-deep-teal/20
+                [&_td]:!px-4
+                [&_td]:!py-3
+                [&_td]:!align-top
+                [&_td]:!leading-6
+                [&_td]:!text-charcoal
+                [&_td:not(:last-child)]:!border-r
+                [&_td:not(:last-child)]:!border-deep-teal/20
+                [&_td:first-child]:!font-medium
+                [&_td_p]:!m-0
 
-                [&_tr:first-child>*:first-child]:rounded-tl-[11px]
-                [&_tr:first-child>*:last-child]:rounded-tr-[11px]
-                [&_tr:last-child>*:first-child]:rounded-bl-[11px]
-                [&_tr:last-child>*:last-child]:rounded-br-[11px]
+                [&_tbody_tr]:!bg-white
+                [&_tbody_tr:nth-child(even)]:!bg-emerald/5
+                [&_tbody_tr:hover]:!bg-emerald/10
+                [&_tbody_tr:last-child_td]:!border-b-0
 
                 [&_code]:rounded
                 [&_code]:bg-soft-beige
@@ -456,19 +710,27 @@ export default async function PostPage({
                 [&_figcaption]:text-center
                 [&_figcaption]:text-xs
                 [&_figcaption]:text-muted-teal
-
-                [&_table]:block
-                [&_table]:overflow-x-auto
-                [&_table]:whitespace-normal
-                sm:[&_table]:table
               "
               dangerouslySetInnerHTML={{ __html: content }}
             />
 
             <PostFaqSection faqs={post.faqs} />
 
-            {/* All other posts: 4 cards at a time, Previous / Next */}
-            <MorePostsSlider posts={otherPosts} />
+            {/* Related posts: bottom of the page, all screen sizes */}
+            {otherPosts.length > 0 && (
+              <section
+                aria-label="Related posts"
+                className="mt-8 overflow-hidden rounded-2xl border border-deep-teal/20 bg-white shadow-[0_2px_10px_rgba(6,63,58,0.08)]"
+              >
+                <h2 className="bg-deep-teal px-4 py-3 text-sm font-semibold text-white">
+                  Related Posts
+                </h2>
+
+                <div className="p-3">
+                  <RelatedPostsList items={otherPosts} />
+                </div>
+              </section>
+            )}
 
             <div className="mt-8 border-t border-soft-beige pt-4">
               <Link
