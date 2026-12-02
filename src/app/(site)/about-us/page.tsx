@@ -4,11 +4,91 @@ import ToolArticle, { type ArticleSection } from "@/components/Tools/tool-articl
 import ToolGuide, { type GuideSection } from "@/components/Tools/tool-guide"
 import ToolHero from "@/components/Tools/tool-hero"
 
+const SITE_URL = "https://www.islam-religion.com"
+const PAGE_URL = `${SITE_URL}/about-us`
+
 export const metadata: Metadata = {
   title: "About Us | Islam Religion",
   description:
     "Islam Religion is a free home for Islamic tools and clear Hajj and Umrah guides, built with Muslims in the UK in mind.",
   alternates: { canonical: "/about-us" },
+  openGraph: {
+    type: "website",
+    url: "https://www.islam-religion.com/about-us",
+    siteName: "Islam Religion",
+    title: "About Us | Islam Religion",
+    description:
+      "Islam Religion is a free home for Islamic tools and clear Hajj and Umrah guides, built with Muslims in the UK in mind.",
+  },
+  twitter: {
+    card: "summary",
+    title: "About Us | Islam Religion",
+    description:
+      "Islam Religion is a free home for Islamic tools and clear Hajj and Umrah guides, built with Muslims in the UK in mind.",
+  },
+}
+
+/**
+ * Schema for the About Us page.
+ * Only facts that are on the page or the site itself are used.
+ * No ratings, reviews or FAQ markup.
+ */
+const aboutPageSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "AboutPage",
+      "@id": `${PAGE_URL}#webpage`,
+      url: PAGE_URL,
+      name: "About Us | Islam Religion",
+      description:
+        "Islam Religion is a free home for Islamic tools and clear Hajj and Umrah guides, built with Muslims in the UK in mind.",
+      inLanguage: "en",
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      about: { "@id": `${SITE_URL}/#organization` },
+      breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Islam Religion",
+      url: SITE_URL,
+      description:
+        "Free Islamic tools and clear Hajj and Umrah guides for Muslims in the UK.",
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer support",
+        url: `${SITE_URL}/contact-us`,
+        availableLanguage: "English",
+      },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "Islam Religion",
+      url: SITE_URL,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${PAGE_URL}#breadcrumb`,
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: SITE_URL,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "About Us",
+          item: PAGE_URL,
+        },
+      ],
+    },
+  ],
 }
 
 const guideSections: GuideSection[] = [
@@ -92,6 +172,13 @@ const articleSections: ArticleSection[] = [
 export default function AboutUsPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(aboutPageSchema).replace(/</g, "\\u003c"),
+        }}
+      />
+
       <ToolHero
         title="About"
         highlight="Islam Religion"

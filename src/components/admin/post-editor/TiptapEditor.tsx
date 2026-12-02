@@ -54,6 +54,42 @@ const headingOptions = [
   { label: "Heading 6", value: "h6" },
 ]
 
+type LinkPopupState = {
+  key: number
+  top: number
+  left: number
+  /** Cursor is inside an existing link (edit mode) */
+  isEditing: boolean
+  /** Text is selected (so we link it, no text field needed) */
+  hasSelection: boolean
+  url: string
+  newWindow: boolean
+  nofollow: boolean
+}
+
+type LinkFormValues = {
+  url: string
+  text: string
+  newWindow: boolean
+  nofollow: boolean
+}
+
+const POPUP_WIDTH = 320
+
+/**
+ * Adds https:// when the user types something like "example.com".
+ * Leaves relative links, anchors, mailto: and tel: untouched.
+ */
+function normalizeUrl(raw: string) {
+  const value = raw.trim()
+
+  if (!value) return ""
+
+  if (/^(https?:\/\/|mailto:|tel:|\/|#)/i.test(value)) return value
+
+  return `https://${value}`
+}
+
 /**
  * Toolbar button must live outside TiptapEditor.
  * Defining it inside the component creates a new component
@@ -116,6 +152,183 @@ function TableMenuItem({
   )
 }
 
+/**
+ * Small radio option used inside the link popup.
+ */
+function LinkRadio({
+  name,
+  checked,
+  onChange,
+  label,
+}: {
+  name: string
+  checked: boolean
+  onChange: () => void
+  label: string
+}) {
+  return (
+    <label className="flex items-center gap-1.5 text-xs text-charcoal cursor-pointer">
+      <input
+        type="radio"
+        name={name}
+        checked={checked}
+        onChange={onChange}
+        className="h-3.5 w-3.5 accent-emerald"
+      />
+      {label}
+    </label>
+  )
+}
+
+/**
+ * WordPress-style link popup. Opens under the selected text.
+ * Lives outside TiptapEditor for the same reason as ToolbarButton.
+ */
+function LinkPopover({
+  state,
+  onApply,
+  onRemove,
+  onClose,
+}: {
+  state: LinkPopupState
+  onApply: (values: LinkFormValues) => void
+  onRemove: () => void
+  onClose: () => void
+}) {
+  const [url, setUrl] = useState(state.url)
+  const [text, setText] = useState("")
+  const [newWindow, setNewWindow] = useState(state.newWindow)
+  const [nofollow, setNofollow] = useState(state.nofollow)
+
+  const needsText = !state.isEditing && !state.hasSelection
+  const canApply = url.trim() !== "" && (!needsText || text.trim() !== "")
+  const radioId = `link-${state.key}`
+
+  function submit() {
+    if (!canApply) return
+    onApply({ url, text, newWindow, nofollow })
+  }
+
+  return (
+    <div
+      className="absolute z-20 rounded-xl border border-soft-beige bg-card shadow-lg p-3 space-y-3"
+      style={{
+        top: state.top,
+        left: state.left,
+        width: POPUP_WIDTH,
+        maxWidth: "100%",
+      }}
+      onClick={(e) => e.stopPropagation()}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          e.preventDefault()
+          onClose()
+        }
+
+        if (e.key === "Enter") {
+          e.preventDefault()
+          submit()
+        }
+      }}
+    >
+      <div>
+        <label className="block text-[11px] font-medium text-charcoal mb-1">
+          Link URL
+        </label>
+        <input
+          type="text"
+          autoFocus
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          placeholder="https://example.com"
+          className="w-full rounded-lg border border-soft-beige bg-warm-white px-2.5 py-1.5 text-sm text-charcoal placeholder:text-muted-teal focus:outline-none focus:ring-2 focus:ring-emerald focus:border-emerald transition"
+        />
+      </div>
+
+      {needsText && (
+        <div>
+          <label className="block text-[11px] font-medium text-charcoal mb-1">
+            Link text
+          </label>
+          <input
+            type="text"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Text to show"
+            className="w-full rounded-lg border border-soft-beige bg-warm-white px-2.5 py-1.5 text-sm text-charcoal placeholder:text-muted-teal focus:outline-none focus:ring-2 focus:ring-emerald focus:border-emerald transition"
+          />
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-1.5">
+          <p className="text-[11px] font-medium text-charcoal">Open link in</p>
+          <LinkRadio
+            name={`${radioId}-target`}
+            checked={!newWindow}
+            onChange={() => setNewWindow(false)}
+            label="This window"
+          />
+          <LinkRadio
+            name={`${radioId}-target`}
+            checked={newWindow}
+            onChange={() => setNewWindow(true)}
+            label="New window"
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <p className="text-[11px] font-medium text-charcoal">Link type</p>
+          <LinkRadio
+            name={`${radioId}-rel`}
+            checked={!nofollow}
+            onChange={() => setNofollow(false)}
+            label="Follow"
+          />
+          <LinkRadio
+            name={`${radioId}-rel`}
+            checked={nofollow}
+            onChange={() => setNofollow(true)}
+            label="Nofollow"
+          />
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-2 pt-1">
+        {state.isEditing ? (
+          <button
+            type="button"
+            onClick={onRemove}
+            className="text-xs text-red-600 hover:underline"
+          >
+            Remove link
+          </button>
+        ) : (
+          <span />
+        )}
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="h-8 rounded-lg px-3 text-xs text-charcoal hover:bg-soft-beige/60 transition"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={submit}
+            disabled={!canApply}
+            className="h-8 rounded-lg bg-emerald px-3 text-xs font-medium text-white hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition"
+          >
+            {state.isEditing ? "Update" : "Apply"}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function TiptapEditor({
   content,
   onChange,
@@ -125,7 +338,9 @@ export function TiptapEditor({
 }) {
   const [tableMenuOpen, setTableMenuOpen] = useState(false)
   const [isUploadingImage, setIsUploadingImage] = useState(false)
+  const [linkPopup, setLinkPopup] = useState<LinkPopupState | null>(null)
   const imageInputRef = useRef<HTMLInputElement>(null)
+  const editorAreaRef = useRef<HTMLDivElement>(null)
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -135,6 +350,12 @@ export function TiptapEditor({
 
       LinkExt.configure({
         openOnClick: false,
+        // No forced target/rel. Each link gets its own values
+        // from the link popup (this window / new window, follow / nofollow).
+        HTMLAttributes: {
+          target: null,
+          rel: null,
+        },
       }),
 
       ImageExt,
@@ -243,6 +464,96 @@ export function TiptapEditor({
     ) as 1 | 2 | 3 | 4 | 5 | 6
 
     tiptapEditor.chain().focus().toggleHeading({ level }).run()
+  }
+
+  /**
+   * Opens the link popup under the current selection / cursor.
+   * Works for a new link and for editing an existing one.
+   */
+  function openLinkPopup() {
+    const { from, to, empty } = tiptapEditor.state.selection
+    const isEditing = tiptapEditor.isActive("link")
+    const attrs = tiptapEditor.getAttributes("link")
+    const rel = typeof attrs.rel === "string" ? attrs.rel : ""
+
+    const area = editorAreaRef.current?.getBoundingClientRect()
+    const start = tiptapEditor.view.coordsAtPos(from)
+    const end = tiptapEditor.view.coordsAtPos(to)
+
+    let top = 8
+    let left = 0
+
+    if (area) {
+      top = end.bottom - area.top + 8
+
+      const maxLeft = Math.max(0, area.width - POPUP_WIDTH)
+      left = Math.min(Math.max(0, start.left - area.left), maxLeft)
+    }
+
+    setTableMenuOpen(false)
+
+    setLinkPopup({
+      key: Date.now(),
+      top,
+      left,
+      isEditing,
+      hasSelection: !empty,
+      url: isEditing && typeof attrs.href === "string" ? attrs.href : "",
+      newWindow: isEditing && attrs.target === "_blank",
+      nofollow: isEditing && rel.split(/\s+/).includes("nofollow"),
+    })
+  }
+
+  function closeLinkPopup() {
+    setLinkPopup(null)
+    tiptapEditor.chain().focus().run()
+  }
+
+  function applyLink({ url, text, newWindow, nofollow }: LinkFormValues) {
+    if (!linkPopup) return
+
+    const href = normalizeUrl(url)
+
+    if (!href) return
+
+    const relParts: string[] = []
+
+    if (newWindow) relParts.push("noopener")
+    if (nofollow) relParts.push("nofollow")
+
+    const attrs = {
+      href,
+      target: newWindow ? "_blank" : null,
+      rel: relParts.length > 0 ? relParts.join(" ") : null,
+    }
+
+    if (linkPopup.isEditing) {
+      tiptapEditor
+        .chain()
+        .focus()
+        .extendMarkRange("link")
+        .setLink(attrs)
+        .run()
+    } else if (linkPopup.hasSelection) {
+      tiptapEditor.chain().focus().setLink(attrs).run()
+    } else {
+      tiptapEditor
+        .chain()
+        .focus()
+        .insertContent({
+          type: "text",
+          text: text.trim(),
+          marks: [{ type: "link", attrs }],
+        })
+        .run()
+    }
+
+    setLinkPopup(null)
+  }
+
+  function removeLink() {
+    tiptapEditor.chain().focus().extendMarkRange("link").unsetLink().run()
+    setLinkPopup(null)
   }
 
   async function handleImageUpload(file: File) {
@@ -469,13 +780,7 @@ export function TiptapEditor({
         <ToolbarButton
           title="Insert Link"
           active={tiptapEditor.isActive("link")}
-          onClick={() => {
-            const url = window.prompt("Enter URL")
-
-            if (url) {
-              tiptapEditor.chain().focus().setLink({ href: url }).run()
-            }
-          }}
+          onClick={openLinkPopup}
         >
           <LinkIcon className="h-3.5 w-3.5" />
         </ToolbarButton>
@@ -583,10 +888,37 @@ export function TiptapEditor({
 
       {/* Editor */}
       <div
-        className="px-4 py-3 bg-warm-white"
-        onClick={() => setTableMenuOpen(false)}
+        ref={editorAreaRef}
+        className="relative px-4 py-3 bg-warm-white"
+        onClick={(e) => {
+          setTableMenuOpen(false)
+
+          // Clicking an existing link opens the popup in edit mode.
+          // Clicking anywhere else in the editor closes it.
+          const clickedLink = (e.target as HTMLElement).closest("a")
+
+          if (clickedLink) {
+            requestAnimationFrame(() => {
+              if (tiptapEditor.isActive("link")) {
+                openLinkPopup()
+              }
+            })
+          } else {
+            setLinkPopup(null)
+          }
+        }}
       >
         <EditorContent editor={tiptapEditor} />
+
+        {linkPopup && (
+          <LinkPopover
+            key={linkPopup.key}
+            state={linkPopup}
+            onApply={applyLink}
+            onRemove={removeLink}
+            onClose={closeLinkPopup}
+          />
+        )}
       </div>
 
       {/* Word count */}

@@ -251,26 +251,70 @@ const faqs: FaqItem[] = [
     answer: "Yes. You do not need to sign up or create an account.",
   },
 ];
-const schema = {
+const SITE_URL = "https://www.islam-religion.com"
+const PAGE_URL = `${SITE_URL}/islamic-tools/tasbih-counter`
+
+const tasbihCounterSchema = {
   "@context": "https://schema.org",
-  "@type": "WebPage",
-  name: "Tasbih Counter Online: Free Digital Dhikr Counter",
-  url: "https://www.islam-religion.com/islamic-tools/tasbih-counter",
-  description:
-    "Lost count mid-dhikr? Our free tasbih counter tracks every tap, round and target (33, 99, 100 or your own) and saves it on your device.",
-  inLanguage: "en",
-  isPartOf: {
-    "@type": "WebSite",
-    name: "Islam Religion",
-    url: "https://www.islam-religion.com/",
-  },
-};
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${PAGE_URL}#webpage`,
+      url: PAGE_URL,
+      name: "Tasbih Counter",
+      description:
+        "Keep track of your dhikr with a simple digital counter.",
+      inLanguage: "en",
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
+      mainEntity: { "@id": `${PAGE_URL}#app` },
+    },
+    {
+      "@type": "WebApplication",
+      "@id": `${PAGE_URL}#app`,
+      name: "Tasbih Counter",
+      url: PAGE_URL,
+      description:
+        "Keep track of your dhikr with a simple digital counter.",
+      applicationCategory: "LifestyleApplication",
+      operatingSystem: "Any",
+      browserRequirements: "Requires JavaScript",
+      inLanguage: "en",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" },
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Islam Religion",
+      url: SITE_URL,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "Islam Religion",
+      url: SITE_URL,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${PAGE_URL}#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: "Islamic Tools", item: `${SITE_URL}/islamic-tools` },
+        { "@type": "ListItem", position: 3, name: "Tasbih Counter", item: PAGE_URL },
+      ],
+    },
+  ],
+}
 export default function TasbihCounterPage() {
   return (
     <div>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(tasbihCounterSchema) }}
       />
       <ToolHero
         title="Free Tasbih"

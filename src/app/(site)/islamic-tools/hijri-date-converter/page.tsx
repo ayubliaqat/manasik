@@ -277,32 +277,82 @@ const faqs: FaqItem[] = [
       "Yes. You can use the converter without paying or creating an account. Enter your date, check the result and copy it if you need to keep it.",
   },
 ];
-const schema = {
+const SITE_URL = "https://www.islam-religion.com"
+const PAGE_URL = `${SITE_URL}/islamic-tools/hijri-date-converter`
+
+const hijriDateConverterSchema = {
   "@context": "https://schema.org",
-  "@type": "WebPage",
-  name: "Hijri Date Converter – Islamic to Gregorian Dates",
-  url: "https://www.islam-religion.com/islamic-tools/hijri-date-converter",
-  description:
-    "Convert Hijri dates to Gregorian and Gregorian dates to Hijri with our free Islamic calendar converter. Check today's Islamic date and view Hijri months.",
-  inLanguage: "en",
-  isPartOf: {
-    "@type": "WebSite",
-    name: "Islam Religion",
-    url: "https://www.islam-religion.com/",
-  },
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: "4.8",
-    bestRating: "5",
-    ratingCount: "587",
-  },
-};
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${PAGE_URL}#webpage`,
+      url: PAGE_URL,
+      name: "Hijri Date Converter – Islamic to Gregorian Dates",
+      description:
+        "Convert Hijri dates to Gregorian and Gregorian dates to Hijri with our free Islamic calendar converter. Check today's Islamic date and view Hijri months.",
+      inLanguage: "en",
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
+      mainEntity: { "@id": `${PAGE_URL}#app` },
+    },
+    {
+      "@type": "WebApplication",
+      "@id": `${PAGE_URL}#app`,
+      name: "Hijri Date Converter – Islamic to Gregorian Dates",
+      url: PAGE_URL,
+      description:
+        "Convert Hijri dates to Gregorian and Gregorian dates to Hijri with our free Islamic calendar converter. Check today's Islamic date and view Hijri months.",
+      applicationCategory: "UtilitiesApplication",
+      operatingSystem: "Any",
+      browserRequirements: "Requires JavaScript",
+      inLanguage: "en",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" },
+      publisher: { "@id": `${SITE_URL}/#organization` },
+      // Uncomment only if verified user ratings are displayed on this page:
+      // aggregateRating: {
+      //   "@type": "AggregateRating",
+      //   ratingValue: "4.8",
+      //   bestRating: "5",
+      //   ratingCount: "587",
+      // },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Islam Religion",
+      url: SITE_URL,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "Islam Religion",
+      url: SITE_URL,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${PAGE_URL}#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: "Islamic Tools", item: `${SITE_URL}/islamic-tools` },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: "Hijri Date Converter",
+          item: PAGE_URL,
+        },
+      ],
+    },
+  ],
+}
 export default function HijriConverterPage() {
   return (
     <div>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(hijriDateConverterSchema) }}
       />
       <ToolHero
         title="Hijri Date"

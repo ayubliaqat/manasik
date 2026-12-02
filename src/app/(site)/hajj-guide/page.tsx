@@ -614,28 +614,6 @@ const webPageSchema = {
     name: "Islam Religion",
     url: "https://www.islam-religion.com/",
   },
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: "4.9",
-    ratingCount: "647",
-    bestRating: "5",
-    worstRating: "1",
-  },
-};
-
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "@id": `${PAGE_URL}#faq`,
-  url: PAGE_URL,
-  mainEntity: faqs.map((item) => ({
-    "@type": "Question",
-    name: item.question,
-    acceptedAnswer: {
-      "@type": "Answer",
-      text: item.answer,
-    },
-  })),
 };
 
 const jsonLd = (data: object) => JSON.stringify(data).replace(/</g, "\\u003c");
@@ -645,10 +623,6 @@ export default function Page() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(webPageSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd(faqSchema) }}
       />
       <PageHero
         title="Your Complete Guide to"

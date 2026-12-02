@@ -1,11 +1,13 @@
 // app/tools/packing-list/page.tsx
-import type { Metadata } from "next"
-import ToolHero from "@/components/Tools/tool-hero"
-import UmrahPackingList from "@/components/Tools/UmrahPackingList"
-import ToolArticle, { type ArticleSection } from "@/components/Tools/tool-article"
-import ToolGuide, { type GuideSection } from "@/components/Tools/tool-guide"
-import RelatedTools from "@/components/Tools/related-tools"
-import ToolsFaq, { type FaqItem } from "@/components/Tools/tools-faq"
+import type { Metadata } from "next";
+import ToolHero from "@/components/Tools/tool-hero";
+import UmrahPackingList from "@/components/Tools/UmrahPackingList";
+import ToolArticle, {
+  type ArticleSection,
+} from "@/components/Tools/tool-article";
+import ToolGuide, { type GuideSection } from "@/components/Tools/tool-guide";
+import RelatedTools from "@/components/Tools/related-tools";
+import ToolsFaq, { type FaqItem } from "@/components/Tools/tools-faq";
 
 export const metadata: Metadata = {
   title: "Umrah Packing Checklist – Free Custom Packing List",
@@ -22,7 +24,8 @@ export const metadata: Metadata = {
     "Umrah travel essentials",
   ],
   alternates: {
-    canonical: "https://www.islam-religion.com/islamic-tools/umrah-packing-checklist",
+    canonical:
+      "https://www.islam-religion.com/islamic-tools/umrah-packing-checklist",
   },
   openGraph: {
     title: "Umrah Packing Checklist – Free Custom Packing List",
@@ -32,7 +35,7 @@ export const metadata: Metadata = {
     siteName: "Islam Religion",
     type: "website",
   },
-}
+};
 
 const articleSections: ArticleSection[] = [
   {
@@ -111,9 +114,7 @@ const articleSections: ArticleSection[] = [
   },
   {
     heading: "Finding Open Items",
-    paragraphs: [
-      "If an area still has open items, you know where to look.",
-    ],
+    paragraphs: ["If an area still has open items, you know where to look."],
   },
   {
     heading: "Does the Tool Cover Ihram, Toiletries and Medicine?",
@@ -178,9 +179,7 @@ const articleSections: ArticleSection[] = [
   },
   {
     heading: "Keeping Your Ticks",
-    paragraphs: [
-      "Use the same phone and the same browser each time.",
-    ],
+    paragraphs: ["Use the same phone and the same browser each time."],
   },
   {
     heading: "Can I Use It on My Phone?",
@@ -217,7 +216,7 @@ const articleSections: ArticleSection[] = [
       "If you are planning your travel budget alongside your packing, use our Hajj and Umrah Cost Estimator to estimate your pilgrimage expenses.",
     ],
   },
-]
+];
 
 const guideSections: GuideSection[] = [
   {
@@ -255,7 +254,7 @@ const guideSections: GuideSection[] = [
     variant: "note",
     text: "Your ticks are saved only in this browser and are not shared with anyone. Clearing browser data or switching devices will remove them. Airline baggage rules vary, so check your allowance and what is allowed in hand luggage before you travel.",
   },
-]
+];
 
 const faqs: FaqItem[] = [
   {
@@ -288,35 +287,80 @@ const faqs: FaqItem[] = [
     answer:
       "Some items match, but Hajj needs more preparation. Use our Hajj Checklist instead.",
   },
-]
+];
 
-const schema = {
+const SITE_URL = "https://www.islam-religion.com";
+const PAGE_URL = `${SITE_URL}/islamic-tools/umrah-packing-checklist`;
+
+const umrahPackingSchema = {
   "@context": "https://schema.org",
-  "@type": "WebPage",
-  name: "Umrah Packing Checklist – Free Custom Packing List",
-  url: "https://www.islam-religion.com/islamic-tools/umrah-packing-checklist",
-  description:
-    "Use our free Umrah packing checklist to prepare for short or long trips. Track your packing progress and organise essentials for your journey.",
-  inLanguage: "en",
-  isPartOf: {
-    "@type": "WebSite",
-    name: "Islam Religion",
-    url: "https://www.islam-religion.com/",
-  },
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: "4.8",
-    ratingCount: "543",
-    bestRating: "5",
-    worstRating: "1",
-  },
-}
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${PAGE_URL}#webpage`,
+      url: PAGE_URL,
+      name: "Umrah Packing List",
+      description: "Everything to pack for Umrah, for men, women and families.",
+      inLanguage: "en",
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
+      mainEntity: { "@id": `${PAGE_URL}#app` },
+    },
+    {
+      "@type": "WebApplication",
+      "@id": `${PAGE_URL}#app`,
+      name: "Umrah Packing List",
+      url: PAGE_URL,
+      description: "Everything to pack for Umrah, for men, women and families.",
+      applicationCategory: "TravelApplication",
+      operatingSystem: "Any",
+      browserRequirements: "Requires JavaScript",
+      inLanguage: "en",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" },
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Islam Religion",
+      url: SITE_URL,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "Islam Religion",
+      url: SITE_URL,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${PAGE_URL}#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Islamic Tools",
+          item: `${SITE_URL}/islamic-tools`,
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: "Umrah Packing List",
+          item: PAGE_URL,
+        },
+      ],
+    },
+  ],
+};
 export default function PackingListPage() {
   return (
     <div>
-           <script
+      <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(umrahPackingSchema) }}
       />
 
       <ToolHero
@@ -329,11 +373,11 @@ export default function PackingListPage() {
         <section className="mx-auto max-w-5xl px-4 pb-10 sm:px-6 lg:px-8">
           <UmrahPackingList />
         </section>
-         <ToolGuide
+        <ToolGuide
           title="How to Use the Packing List"
           sections={guideSections}
         />
-                <ToolArticle
+        <ToolArticle
           title="Umrah Packing Checklist: Get a Packing List Made for Your Trip"
           intro="What do you need to pack for Umrah? The answer changes with your trip. A three-day stay needs a small bag. A three-week stay with a holiday needs much more. Our free Umrah packing checklist gives you a list that matches your plans, so you pack what you need and nothing extra. This page shows you what the tool does and how to use it. Read it once, then open the tool and start packing."
           sections={articleSections}
@@ -341,10 +385,15 @@ export default function PackingListPage() {
       </div>
 
       <RelatedTools
-        keys={["hajj-checklist", "cost-estimator", "prayer-times", "mosque-finder"]}
+        keys={[
+          "hajj-checklist",
+          "cost-estimator",
+          "prayer-times",
+          "mosque-finder",
+        ]}
       />
 
       <ToolsFaq faqs={faqs} title="Packing List" highlight="FAQs" />
     </div>
-  )
+  );
 }

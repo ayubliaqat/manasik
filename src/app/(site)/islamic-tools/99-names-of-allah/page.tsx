@@ -411,26 +411,70 @@ const faqs: FaqItem[] = [
       "Scholars have discussed the exact enumeration of the names. As a result, some commonly circulated lists contain differences in the names included or their order. English translations can also vary.",
   },
 ]
-const schema = {
+const SITE_URL = "https://www.islam-religion.com"
+const PAGE_URL = `${SITE_URL}/islamic-tools/99-names-of-allah`
+
+const namesOfAllahSchema = {
   "@context": "https://schema.org",
-  "@type": "WebPage",
-  name: "99 Names of Allah in Arabic with Meanings | Asma ul Husna",
-  url: "https://www.islam-religion.com/islamic-tools/99-names-of-allah",
-  description:
-    "Explore the 99 Names of Allah in Arabic with English meanings and transliteration. Search names, save favourites and track your memorisation progress.",
-  inLanguage: "en",
-  isPartOf: {
-    "@type": "WebSite",
-    name: "Islam Religion",
-    url: "https://www.islam-religion.com/",
-  },
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${PAGE_URL}#webpage`,
+      url: PAGE_URL,
+      name: "99 Names of Allah",
+      description:
+        "Explore the beautiful names of Allah and their meanings.",
+      inLanguage: "en",
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
+      mainEntity: { "@id": `${PAGE_URL}#app` },
+    },
+    {
+      "@type": "WebApplication",
+      "@id": `${PAGE_URL}#app`,
+      name: "99 Names of Allah",
+      url: PAGE_URL,
+      description:
+        "Explore the beautiful names of Allah and their meanings.",
+      applicationCategory: "ReferenceApplication",
+      operatingSystem: "Any",
+      browserRequirements: "Requires JavaScript",
+      inLanguage: "en",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" },
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Islam Religion",
+      url: SITE_URL,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "Islam Religion",
+      url: SITE_URL,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${PAGE_URL}#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: "Islamic Tools", item: `${SITE_URL}/islamic-tools` },
+        { "@type": "ListItem", position: 3, name: "99 Names of Allah", item: PAGE_URL },
+      ],
+    },
+  ],
 }
 export default function AsmaUlHusnaPage() {
   return (
     <div>
             <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(namesOfAllahSchema) }}
       />
            <ToolHero
         title="99 Names of"

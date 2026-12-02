@@ -352,27 +352,63 @@ const faqs: FaqItem[] = [
   },
 ]
 
-const schema = {
+const SITE_URL = "https://www.islam-religion.com"
+const PAGE_URL = `${SITE_URL}/islamic-tools/qibla-direction`
+
+const qiblaFinderSchema = {
   "@context": "https://schema.org",
-  "@type": "WebPage",
-  "@id": "https://www.islam-religion.com/islamic-tools/qibla-finder#webpage",
-  url: "https://www.islam-religion.com/islamic-tools/qibla-finder",
-  name: "Free Qibla Finder Online – Find Qibla Direction",
-  description:
-    "Use our free Qibla Finder online to find your Qibla direction. Check your Qibla bearing, Kaaba direction, live Qibla compass and distance to Makkah.",
-  isPartOf: {
-    "@type": "WebSite",
-    name: "Islam Religion",
-    url: "https://www.islam-religion.com/",
-  },
-  inLanguage: "en",
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: "4.9",
-    ratingCount: "164",
-    bestRating: "5",
-    worstRating: "1",
-  },
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${PAGE_URL}#webpage`,
+      url: PAGE_URL,
+      name: "Qibla Finder",
+      description:
+        "Find the direction of the Kaaba from anywhere in the world.",
+      inLanguage: "en",
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
+      mainEntity: { "@id": `${PAGE_URL}#app` },
+    },
+    {
+      "@type": "WebApplication",
+      "@id": `${PAGE_URL}#app`,
+      name: "Qibla Finder",
+      url: PAGE_URL,
+      description:
+        "Find the direction of the Kaaba from anywhere in the world.",
+      applicationCategory: "UtilitiesApplication",
+      operatingSystem: "Any",
+      browserRequirements: "Requires JavaScript",
+      inLanguage: "en",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" },
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Islam Religion",
+      url: SITE_URL,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "Islam Religion",
+      url: SITE_URL,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${PAGE_URL}#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: "Islamic Tools", item: `${SITE_URL}/islamic-tools` },
+        { "@type": "ListItem", position: 3, name: "Qibla Finder", item: PAGE_URL },
+      ],
+    },
+  ],
 }
 
 export default function QiblaFinderPage() {
@@ -380,7 +416,7 @@ export default function QiblaFinderPage() {
     <div>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(qiblaFinderSchema) }}
       />
 
       <ToolHero

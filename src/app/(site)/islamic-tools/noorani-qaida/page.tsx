@@ -300,26 +300,70 @@ const faqs: FaqItem[] = [
       "Yes. Parents can sit with their child and practise one lesson at a time. A qualified Quran teacher can then check the pronunciation.",
   },
 ];
-const schema = {
+const SITE_URL = "https://www.islam-religion.com"
+const PAGE_URL = `${SITE_URL}/islamic-tools/noorani-qaida`
+
+const nooraniQaidaSchema = {
   "@context": "https://schema.org",
-  "@type": "WebPage",
-  name: "Free Noorani Qaida Online – Learn and Practise Arabic Letters",
-  url: "https://www.islam-religion.com/islamic-tools/noorani-qaida",
-  description:
-    "Practise Noorani Qaida online for free. Learn Arabic letters, Harakat, Tanween, Sukoon, Shaddah and Madd with interactive flashcards and sound.",
-  inLanguage: "en",
-  isPartOf: {
-    "@type": "WebSite",
-    name: "Islam Religion",
-    url: "https://www.islam-religion.com/",
-  },
-};
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${PAGE_URL}#webpage`,
+      url: PAGE_URL,
+      name: "Noorani Qaida",
+      description:
+        "Build your Quran reading foundations step by step.",
+      inLanguage: "en",
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
+      mainEntity: { "@id": `${PAGE_URL}#app` },
+    },
+    {
+      "@type": "WebApplication",
+      "@id": `${PAGE_URL}#app`,
+      name: "Noorani Qaida",
+      url: PAGE_URL,
+      description:
+        "Build your Quran reading foundations step by step.",
+      applicationCategory: "EducationalApplication",
+      operatingSystem: "Any",
+      browserRequirements: "Requires JavaScript",
+      inLanguage: "en",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" },
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Islam Religion",
+      url: SITE_URL,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "Islam Religion",
+      url: SITE_URL,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${PAGE_URL}#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: "Islamic Tools", item: `${SITE_URL}/islamic-tools` },
+        { "@type": "ListItem", position: 3, name: "Noorani Qaida", item: PAGE_URL },
+      ],
+    },
+  ],
+}
 export default function NooraniQaidaPage() {
   return (
     <div>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(nooraniQaidaSchema) }}
       />
       <ToolHero
         title="Noorani Qaida"

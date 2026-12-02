@@ -54,10 +54,6 @@ export default async function NewPostPage() {
         <h1 className="text-2xl font-semibold text-charcoal">
           Add New Post
         </h1>
-
-        <p className="text-sm text-muted-teal mt-1">
-          Write and publish a new Hajj/Umrah guide
-        </p>
       </div>
 
       <PostEditor

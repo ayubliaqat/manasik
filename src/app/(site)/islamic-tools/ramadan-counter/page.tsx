@@ -271,26 +271,75 @@ const faqs: FaqItem[] = [
     answer: "Yes. You do not need to sign up or create an account.",
   },
 ];
-const schema = {
+const SITE_URL = "https://www.islam-religion.com"
+const PAGE_URL = `${SITE_URL}/islamic-tools/ramadan-counter`
+
+const ramadanCounterSchema = {
   "@context": "https://schema.org",
-  "@type": "WebPage",
-  name: "Ramadan Countdown & Fasting Tracker | Ramadan Counter",
-  url: "https://www.islam-religion.com/islamic-tools/ramadan-counter",
-  description:
-    "How long until Ramadan? Count down the days, see today's Hijri date, tick off each fast and check Eid and Arafah dates. Free, with a date converter.",
-  inLanguage: "en",
-  isPartOf: {
-    "@type": "WebSite",
-    name: "Islam Religion",
-    url: "https://www.islam-religion.com/",
-  },
-};
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${PAGE_URL}#webpage`,
+      url: PAGE_URL,
+      name: "Ramadan Countdown & Fasting Tracker | Ramadan Counter",
+      description:
+        "How long until Ramadan? Count down the days, see today's Hijri date, tick off each fast and check Eid and Arafah dates. Free, with a date converter.",
+      inLanguage: "en",
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
+      mainEntity: { "@id": `${PAGE_URL}#app` },
+    },
+    {
+      "@type": "WebApplication",
+      "@id": `${PAGE_URL}#app`,
+      name: "Ramadan Countdown & Fasting Tracker | Ramadan Counter",
+      url: PAGE_URL,
+      description:
+        "How long until Ramadan? Count down the days, see today's Hijri date, tick off each fast and check Eid and Arafah dates. Free, with a date converter.",
+      applicationCategory: "UtilitiesApplication",
+      operatingSystem: "Any",
+      browserRequirements: "Requires JavaScript",
+      inLanguage: "en",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" },
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Islam Religion",
+      url: SITE_URL,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "Islam Religion",
+      url: SITE_URL,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${PAGE_URL}#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: "Islamic Tools", item: `${SITE_URL}/islamic-tools` },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: "Ramadan Counter",
+          item: PAGE_URL,
+        },
+      ],
+    },
+  ],
+}
 export default function RamadanCounterPage() {
   return (
     <div>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(ramadanCounterSchema) }}
       />
       <ToolHero
         title="Ramadan Counter - "

@@ -6,10 +6,76 @@ import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import BlogList from "./blog-list";
 
+const SITE_URL = "https://www.islam-religion.com";
+const PAGE_URL = `${SITE_URL}/blog`;
+
 export const metadata: Metadata = {
-  title: "Blog | Manasik",
+  title: "Hajj & Umrah Blog: Guides and Tips | Islam Religion",
   description:
-    "Guides, tips, and stories to help you prepare for Hajj and Umrah.",
+    "Read clear guides, practical tips and stories to help you prepare for Hajj and Umrah, from packing and duas to travel and rituals.",
+  alternates: { canonical: "/blog" },
+  openGraph: {
+    type: "website",
+    url: PAGE_URL,
+    siteName: "Islam Religion",
+    title: "Hajj & Umrah Blog: Guides and Tips | Islam Religion",
+    description:
+      "Read clear guides, practical tips and stories to help you prepare for Hajj and Umrah, from packing and duas to travel and rituals.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Hajj & Umrah Blog: Guides and Tips | Islam Religion",
+    description:
+      "Read clear guides, practical tips and stories to help you prepare for Hajj and Umrah, from packing and duas to travel and rituals.",
+  },
+};
+
+const blogSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "@id": `${PAGE_URL}#webpage`,
+      url: PAGE_URL,
+      name: "Hajj & Umrah Blog: Guides and Tips | Islam Religion",
+      description:
+        "Read clear guides, practical tips and stories to help you prepare for Hajj and Umrah, from packing and duas to travel and rituals.",
+      inLanguage: "en",
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      about: { "@id": `${PAGE_URL}#blog` },
+      breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
+    },
+    {
+      "@type": "Blog",
+      "@id": `${PAGE_URL}#blog`,
+      url: PAGE_URL,
+      name: "Islam Religion Blog",
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Islam Religion",
+      url: SITE_URL,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "Islam Religion",
+      url: SITE_URL,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${PAGE_URL}#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: "Blog", item: PAGE_URL },
+      ],
+    },
+  ],
 };
 
 export const revalidate = 300;
@@ -51,6 +117,12 @@ export default async function BlogPage() {
   return (
     <div>
       {/* Hero */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(blogSchema).replace(/</g, "\\u003c"),
+        }}
+      />
       <section className="relative overflow-hidden bg-deep-teal pb-16 pt-10 sm:pb-20 sm:pt-14">
         <div className="relative z-10 mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
           <nav

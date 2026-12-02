@@ -269,26 +269,68 @@ const faqs: FaqItem[] = [
       "No. The results depend on mosque locations recorded in OpenStreetMap. Some mosques may be missing and others may have incomplete details.",
   },
 ];
-const schema = {
+const SITE_URL = "https://www.islam-religion.com"
+const PAGE_URL = `${SITE_URL}/islamic-tools/mosque-finder`
+
+const mosqueFinderSchema = {
   "@context": "https://schema.org",
-  "@type": "WebPage",
-  name: "Mosque Finder – Find Mosques Near You",
-  url: "https://www.islam-religion.com/islamic-tools/mosque-finder",
-  description:
-    "Find mosques near you in the UK and worldwide. Search by location, postcode or city, view nearby results on a map and get directions.",
-  inLanguage: "en",
-  isPartOf: {
-    "@type": "WebSite",
-    name: "Islam Religion",
-    url: "https://www.islam-religion.com/",
-  },
-};
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${PAGE_URL}#webpage`,
+      url: PAGE_URL,
+      name: "Mosque Finder",
+      description: "Find mosques near you on a live map, with distances.",
+      inLanguage: "en",
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
+      mainEntity: { "@id": `${PAGE_URL}#app` },
+    },
+    {
+      "@type": "WebApplication",
+      "@id": `${PAGE_URL}#app`,
+      name: "Mosque Finder",
+      url: PAGE_URL,
+      description: "Find mosques near you on a live map, with distances.",
+      applicationCategory: "UtilitiesApplication",
+      operatingSystem: "Any",
+      browserRequirements: "Requires JavaScript",
+      inLanguage: "en",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" },
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Islam Religion",
+      url: SITE_URL,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "Islam Religion",
+      url: SITE_URL,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${PAGE_URL}#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: "Islamic Tools", item: `${SITE_URL}/islamic-tools` },
+        { "@type": "ListItem", position: 3, name: "Mosque Finder", item: PAGE_URL },
+      ],
+    },
+  ],
+}
 export default function MosqueFinderPage() {
   return (
     <div>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(mosqueFinderSchema) }}
       />
       <ToolHero
         title="Find Mosques"

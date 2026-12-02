@@ -117,10 +117,57 @@ const sections: ArticleSection[] = [
     ],
   },
 ]
+const SITE_URL = "https://www.islam-religion.com"
+const PAGE_URL = `${SITE_URL}/terms-&-conditions`
 
+const termsSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${PAGE_URL}#webpage`,
+      url: PAGE_URL,
+      name: "Terms & Conditions | Islam Religion",
+      description:
+        "The terms and conditions for using the Islam Religion website, tools and guides.",
+      inLanguage: "en",
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      about: { "@id": `${SITE_URL}/#organization` },
+      breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Islam Religion",
+      url: SITE_URL,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "Islam Religion",
+      url: SITE_URL,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${PAGE_URL}#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: "Terms & Conditions", item: PAGE_URL },
+      ],
+    },
+  ],
+}
 export default function TermsAndConditionsPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(termsSchema).replace(/</g, "\\u003c"),
+        }}
+      />
       <ToolHero
         title="Terms and"
         highlight="Conditions"

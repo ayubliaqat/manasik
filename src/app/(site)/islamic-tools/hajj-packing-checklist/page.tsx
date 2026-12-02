@@ -271,26 +271,63 @@ const faqs: FaqItem[] = [
       "Send us a message on our Contact page. We will help you as soon as we can.",
   },
 ]
-const schema = {
+const SITE_URL = "https://www.islam-religion.com"
+const PAGE_URL = `${SITE_URL}/islamic-tools/hajj-packing-checklist`
+
+const hajjChecklistSchema = {
   "@context": "https://schema.org",
-  "@type": "WebPage",
-  name: "Hajj Checklist – Free Hajj Preparation Tool",
-  url: "https://www.islam-religion.com/islamic-tools/hajj-packing-checklist",
-  description:
-    "Prepare for Hajj with our free checklist. Track 29 tasks covering documents, health, ihram, money and spiritual preparation in one place.",
-  inLanguage: "en",
-  isPartOf: {
-    "@type": "WebSite",
-    name: "Islam Religion",
-    url: "https://www.islam-religion.com/",
-  },
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: "4.8",
-    ratingCount: "345",
-    bestRating: "5",
-    worstRating: "1",
-  },
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${PAGE_URL}#webpage`,
+      url: PAGE_URL,
+      name: "Hajj Checklist",
+      description:
+        "Tick off documents, rituals and preparations step by step for Hajj.",
+      inLanguage: "en",
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
+      mainEntity: { "@id": `${PAGE_URL}#app` },
+    },
+    {
+      "@type": "WebApplication",
+      "@id": `${PAGE_URL}#app`,
+      name: "Hajj Checklist",
+      url: PAGE_URL,
+      description:
+        "Tick off documents, rituals and preparations step by step for Hajj.",
+      applicationCategory: "TravelApplication",
+      operatingSystem: "Any",
+      browserRequirements: "Requires JavaScript",
+      inLanguage: "en",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" },
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Islam Religion",
+      url: SITE_URL,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "Islam Religion",
+      url: SITE_URL,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${PAGE_URL}#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: "Islamic Tools", item: `${SITE_URL}/islamic-tools` },
+        { "@type": "ListItem", position: 3, name: "Hajj Checklist", item: PAGE_URL },
+      ],
+    },
+  ],
 }
 
 export default function HajjChecklistPage() {
@@ -298,7 +335,7 @@ export default function HajjChecklistPage() {
     <div>
             <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(hajjChecklistSchema) }}
       />
       <ToolHero
         title="Hajj"

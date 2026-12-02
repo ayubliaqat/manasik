@@ -1,7 +1,7 @@
 ﻿"use client"
 
 import { useState } from "react"
-import { Loader2, Eye, Send, CalendarClock } from "lucide-react"
+import { Loader2, Eye, Send, CalendarClock, ExternalLink } from "lucide-react"
 import type { PostStatus } from "./PostEditor"
 
 function formatScheduled(value: string) {
@@ -24,6 +24,7 @@ export function PublishBox({
   isEditing,
   canPublish,
   onSave,
+  onPreview,
   onCancel,
 }: {
   status: PostStatus
@@ -34,6 +35,8 @@ export function PublishBox({
   isEditing: boolean
   canPublish: boolean
   onSave: (status: PostStatus) => void
+  // Opens the preview with the current (unsaved) editor fields
+  onPreview: () => void
   onCancel: () => void
 }) {
   // The date picker stays hidden until Schedule is clicked
@@ -188,6 +191,15 @@ export function PublishBox({
         >
           <Eye className="h-4 w-4" />
           Save as Draft
+        </button>
+
+        <button
+          type="button"
+          onClick={onPreview}
+          className="w-full flex items-center justify-center gap-2 rounded-full border border-soft-beige hover:bg-soft-beige/40 text-charcoal font-medium py-2.5 text-sm transition"
+        >
+          <ExternalLink className="h-4 w-4" />
+          Preview
         </button>
 
         <button

@@ -267,33 +267,83 @@ const faqs: FaqItem[] = [
       "Speak to a qualified scholar for your family’s case, and a solicitor for the legal side. If you have a question about the tool itself, send us a message on our Contact page.",
   },
 ];
-const schema = {
+const SITE_URL = "https://www.islam-religion.com"
+const PAGE_URL = `${SITE_URL}/islamic-tools/inheritance-calculator`
+
+const inheritanceCalculatorSchema = {
   "@context": "https://schema.org",
-  "@type": "WebPage",
-  name: "Islamic Inheritance Calculator – Faraid Shares",
-  url: "https://www.islam-religion.com/islamic-tools/inheritance-calculator",
-  description:
-    "Calculate Islamic inheritance shares with our free faraid calculator. See each heir’s fraction, percentage and amount, with guidance on Hanafi rules.",
-  inLanguage: "en",
-  isPartOf: {
-    "@type": "WebSite",
-    name: "Islam Religion",
-    url: "https://www.islam-religion.com/",
-  },
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: "4.8",
-    bestRating: "5",
-    ratingCount: "485",
-  },
-};
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${PAGE_URL}#webpage`,
+      url: PAGE_URL,
+      name: "Islamic Inheritance Calculator – Faraid Shares",
+      description:
+        "Calculate Islamic inheritance shares with our free faraid calculator. See each heir’s fraction, percentage and amount, with guidance on Hanafi rules.",
+      inLanguage: "en",
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
+      mainEntity: { "@id": `${PAGE_URL}#app` },
+    },
+    {
+      "@type": "WebApplication",
+      "@id": `${PAGE_URL}#app`,
+      name: "Islamic Inheritance Calculator – Faraid Shares",
+      url: PAGE_URL,
+      description:
+        "Calculate Islamic inheritance shares with our free faraid calculator. See each heir’s fraction, percentage and amount, with guidance on Hanafi rules.",
+      applicationCategory: "UtilitiesApplication",
+      operatingSystem: "Any",
+      browserRequirements: "Requires JavaScript",
+      inLanguage: "en",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" },
+      publisher: { "@id": `${SITE_URL}/#organization` },
+      // Include only if you collect verified user ratings on this page:
+      // aggregateRating: {
+      //   "@type": "AggregateRating",
+      //   ratingValue: "4.8",
+      //   bestRating: "5",
+      //   ratingCount: "485",
+      // },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Islam Religion",
+      url: SITE_URL,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "Islam Religion",
+      url: SITE_URL,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${PAGE_URL}#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: "Islamic Tools", item: `${SITE_URL}/islamic-tools` },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: "Islamic Inheritance Calculator",
+          item: PAGE_URL,
+        },
+      ],
+    },
+  ],
+}
 
 export default function InheritanceCalculatorPage() {
   return (
     <div>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(inheritanceCalculatorSchema) }}
       />
       <ToolHero
         title="Islamic Inheritance"

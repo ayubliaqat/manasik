@@ -3,15 +3,95 @@ import { Bug, Lightbulb, LifeBuoy, Mail } from "lucide-react"
 import ToolHero from "@/components/Tools/tool-hero"
 import ContactForm from "@/components/Contact/contact-form"
 
+const SITE_URL = "https://www.islam-religion.com"
+const PAGE_URL = `${SITE_URL}/contact-us`
+
 export const metadata: Metadata = {
   title: "Contact Us | Islam Religion",
   description:
     "Get in touch with Islam Religion. Ask for help, report a mistake in a tool or guide, or share an idea to make the site better.",
   alternates: { canonical: "/contact-us" },
+  openGraph: {
+    type: "website",
+    url: "https://www.islam-religion.com/contact-us",
+    siteName: "Islam Religion",
+    title: "Contact Us | Islam Religion",
+    description:
+      "Get in touch with Islam Religion. Ask for help, report a mistake in a tool or guide, or share an idea to make the site better.",
+  },
+  twitter: {
+    card: "summary",
+    title: "Contact Us | Islam Religion",
+    description:
+      "Get in touch with Islam Religion. Ask for help, report a mistake in a tool or guide, or share an idea to make the site better.",
+  },
 }
 
 // Change this to your real address
 const CONTACT_EMAIL = "hello@islam-religion.com"
+
+/**
+ * Schema for the Contact Us page.
+ * No ratings, reviews or FAQ markup.
+ * Organization and WebSite use the same @id values as the About Us page.
+ */
+const contactPageSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ContactPage",
+      "@id": `${PAGE_URL}#webpage`,
+      url: PAGE_URL,
+      name: "Contact Us | Islam Religion",
+      description:
+        "Get in touch with Islam Religion. Ask for help, report a mistake in a tool or guide, or share an idea to make the site better.",
+      inLanguage: "en",
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      about: { "@id": `${SITE_URL}/#organization` },
+      breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Islam Religion",
+      url: SITE_URL,
+      description:
+        "Free Islamic tools and clear Hajj and Umrah guides for Muslims in the UK.",
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer support",
+        url: PAGE_URL,
+        availableLanguage: "English",
+      },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "Islam Religion",
+      url: SITE_URL,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${PAGE_URL}#breadcrumb`,
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: SITE_URL,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Contact Us",
+          item: PAGE_URL,
+        },
+      ],
+    },
+  ],
+}
 
 const linkClass =
   "font-semibold text-emerald underline decoration-gold decoration-2 underline-offset-4 transition-colors hover:text-deep-teal"
@@ -40,6 +120,13 @@ const items = [
 export default function ContactUsPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(contactPageSchema).replace(/</g, "\\u003c"),
+        }}
+      />
+
       <ToolHero
         title="Contact"
         highlight="Us"

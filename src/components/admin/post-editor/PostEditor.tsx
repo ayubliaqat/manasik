@@ -66,6 +66,9 @@ export type PostFormData = {
   customSchema: string;
 };
 
+// Key used to hand the current editor fields to the preview tab
+export const POST_PREVIEW_STORAGE_KEY = "post-preview";
+
 const emptyPost: PostFormData = {
   title: "",
   slug: "",
@@ -215,6 +218,28 @@ export function PostEditor({
     }
   }
 
+  // Preview uses the live editor fields. Nothing is saved to the database.
+  function handlePreview() {
+    const category = categories.find((c) => c.id === data.categoryId);
+
+    try {
+      localStorage.setItem(
+        POST_PREVIEW_STORAGE_KEY,
+        JSON.stringify({
+          ...data,
+          categoryName: category?.name ?? "",
+          postId: postId ?? null,
+          previewedAt: new Date().toISOString(),
+        }),
+      );
+    } catch {
+      setError("Could not open the preview because browser storage is blocked.");
+      return;
+    }
+
+    window.open("/admin/blog/preview", "_blank", "noopener");
+  }
+
   function handleCancel() {
     router.push("/admin/blog");
   }
@@ -223,9 +248,9 @@ export function PostEditor({
     <div className="grid grid-cols-1 xl:grid-cols-[1fr_320px] gap-5 items-start">
       {/* Main editor column */}
       <div className="rounded-2xl bg-card border border-soft-beige shadow-sm">
-       <div className="sticky top-0 z-40 bg-card rounded-t-2xl border-b border-soft-beige">
-  <EditorTabs activeTab={activeTab} onChange={setActiveTab} />
-</div>
+        <div className="sticky top-0 z-40 bg-card rounded-t-2xl border-b border-soft-beige">
+          <EditorTabs activeTab={activeTab} onChange={setActiveTab} />
+        </div>
 
         <div className="p-6">
           {error && (
@@ -272,6 +297,7 @@ export function PostEditor({
           isEditing={!!postId}
           canPublish={canPublish}
           onSave={handleSave}
+          onPreview={handlePreview}
           onCancel={handleCancel}
         />
 

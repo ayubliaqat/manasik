@@ -129,10 +129,58 @@ const sections: ArticleSection[] = [
     ],
   },
 ]
+const SITE_URL = "https://www.islam-religion.com"
+const PAGE_URL = `${SITE_URL}/privacy-policy`
 
+const privacyPolicySchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${PAGE_URL}#webpage`,
+      url: PAGE_URL,
+      name: "Privacy Policy | Islam Religion",
+      description:
+        "How Islam Religion collects, uses and protects your information when you use our website and tools.",
+      inLanguage: "en",
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      about: { "@id": `${SITE_URL}/#organization` },
+      breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Islam Religion",
+      url: SITE_URL,
+      privacyPolicy: PAGE_URL,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "Islam Religion",
+      url: SITE_URL,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${PAGE_URL}#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: "Privacy Policy", item: PAGE_URL },
+      ],
+    },
+  ],
+}
 export default function PrivacyPolicyPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(privacyPolicySchema).replace(/</g, "\\u003c"),
+        }}
+      />
       <ToolHero
         title="Privacy"
         highlight="Policy"

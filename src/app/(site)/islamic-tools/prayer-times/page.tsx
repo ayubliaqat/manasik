@@ -474,26 +474,68 @@ const faqs: FaqItem[] = [
       "The calculator gives estimated start times. For congregational prayers, follow your local mosque's Iqamah timetable.",
   },
 ];
-const schema = {
+const SITE_URL = "https://www.islam-religion.com"
+const PAGE_URL = `${SITE_URL}/islamic-tools/prayer-times`
+
+const prayerTimesSchema = {
   "@context": "https://schema.org",
-  "@type": "WebPage",
-  name: "Islamic Prayer Times Today | Fajr, Dhuhr, Asr, Maghrib, Isha",
-  url: "https://www.islam-religion.com/islamic-tools/prayer-times",
-  description:
-    "Check today's Islamic prayer times for your city: Fajr, Dhuhr, Asr, Maghrib and Isha. Choose Standard or Hanafi Asr and see the countdown to the next prayer.",
-  inLanguage: "en",
-  isPartOf: {
-    "@type": "WebSite",
-    name: "Islam Religion",
-    url: "https://www.islam-religion.com/",
-  },
-};
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${PAGE_URL}#webpage`,
+      url: PAGE_URL,
+      name: "Prayer Times",
+      description: "See today's prayer times for your location.",
+      inLanguage: "en",
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
+      mainEntity: { "@id": `${PAGE_URL}#app` },
+    },
+    {
+      "@type": "WebApplication",
+      "@id": `${PAGE_URL}#app`,
+      name: "Prayer Times",
+      url: PAGE_URL,
+      description: "See today's prayer times for your location.",
+      applicationCategory: "LifestyleApplication",
+      operatingSystem: "Any",
+      browserRequirements: "Requires JavaScript",
+      inLanguage: "en",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" },
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Islam Religion",
+      url: SITE_URL,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "Islam Religion",
+      url: SITE_URL,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${PAGE_URL}#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: "Islamic Tools", item: `${SITE_URL}/islamic-tools` },
+        { "@type": "ListItem", position: 3, name: "Prayer Times", item: PAGE_URL },
+      ],
+    },
+  ],
+}
 export default function PrayerTimesPage() {
   return (
     <div>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(prayerTimesSchema) }}
       />
       <ToolHero
         title="Free Islamic"

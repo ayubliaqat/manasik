@@ -508,66 +508,62 @@ const faqs: FaqItem[] = [
       "No. This calculator is for yearly zakat on your wealth. Zakat al-Fitr is a different payment given at the end of Ramadan, and it has its own rules.",
   },
 ];
-
-const webPageSchema = {
+const zakatCalculatorSchema = {
   "@context": "https://schema.org",
-  "@type": "WebPage",
-  "@id": `${PAGE_URL}#webpage`,
-  url: PAGE_URL,
-  name: TITLE,
-  description: DESCRIPTION,
-  isPartOf: {
-    "@type": "WebSite",
-    "@id": `${SITE_URL}/#website`,
-    name: "Islam Religion",
-    url: `${SITE_URL}/`,
-  },
-  about: {
-    "@id": `${PAGE_URL}#app`,
-  },
-  mainEntity: {
-    "@id": `${PAGE_URL}#app`,
-  },
-  inLanguage: "en",
-};
-
-const webApplicationSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "@id": `${PAGE_URL}#app`,
-  name: "Zakat Calculator",
-  url: PAGE_URL,
-  applicationCategory: "FinanceApplication",
-  operatingSystem: "Any",
-  browserRequirements: "Requires JavaScript. Requires HTML5.",
-  isAccessibleForFree: true,
-  offers: {
-    "@type": "Offer",
-    price: "0",
-    priceCurrency: "GBP",
-  },
-  provider: {
-    "@type": "Organization",
-    "@id": `${SITE_URL}/#organization`,
-    name: "Islam Religion",
-    url: `${SITE_URL}/`,
-  },
-};
-
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "@id": `${PAGE_URL}#faq`,
-  url: PAGE_URL,
-  mainEntity: faqs.map((item) => ({
-    "@type": "Question",
-    name: item.question,
-    acceptedAnswer: {
-      "@type": "Answer",
-      text: item.answer,
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${PAGE_URL}#webpage`,
+      url: PAGE_URL,
+      name: "Zakat Calculator",
+      description:
+        "Work out your zakat on savings, gold, silver and more.",
+      inLanguage: "en",
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
+      mainEntity: { "@id": `${PAGE_URL}#app` },
     },
-  })),
-};
+    {
+      "@type": "WebApplication",
+      "@id": `${PAGE_URL}#app`,
+      name: "Zakat Calculator",
+      url: PAGE_URL,
+      description:
+        "Work out your zakat on savings, gold, silver and more.",
+      applicationCategory: "FinanceApplication",
+      operatingSystem: "Any",
+      browserRequirements: "Requires JavaScript",
+      inLanguage: "en",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" },
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Islam Religion",
+      url: SITE_URL,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "Islam Religion",
+      url: SITE_URL,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${PAGE_URL}#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: "Islamic Tools", item: `${SITE_URL}/islamic-tools` },
+        { "@type": "ListItem", position: 3, name: "Zakat Calculator", item: PAGE_URL },
+      ],
+    },
+  ],
+}
+
 
 const jsonLd = (data: object) => JSON.stringify(data).replace(/</g, "\\u003c");
 
@@ -576,17 +572,8 @@ export default function ZakatCalculatorPage() {
     <div>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd(webPageSchema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(zakatCalculatorSchema) }}
       />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd(webApplicationSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd(faqSchema) }}
-      />
-
       <ToolHero
         title="Free Zakat"
         highlight="Calculator"
