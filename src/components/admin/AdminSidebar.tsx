@@ -72,9 +72,14 @@ export function AdminSidebar({ role }: { role: Role }) {
           </div>
 
           {!collapsed && (
-            <span className="text-charcoal font-semibold tracking-tight whitespace-nowrap">
-              Manasik
-            </span>
+            <span className="font-semibold tracking-tight whitespace-nowrap">
+  <span className="bg-gradient-to-b from-emerald via-deep-teal to-dark-teal bg-clip-text text-transparent transition-all duration-200 group-hover:from-rich-emerald group-hover:via-emerald group-hover:to-deep-teal">
+    Islam
+  </span>{" "}
+  <span className="bg-gradient-to-b from-gold-light via-gold to-gold-text bg-clip-text text-transparent">
+    Religion
+  </span>
+</span>
           )}
         </div>
 
@@ -134,11 +139,11 @@ export function AdminSidebar({ role }: { role: Role }) {
         <div className="p-3">
           <div className="rounded-xl bg-soft-beige/60 p-4">
             <p className="text-xs font-semibold text-charcoal mb-0.5">
-              Manasik Admin
+              Islam Religion Admin
             </p>
 
             <p className="text-[11px] text-muted-teal leading-relaxed">
-              Manage guides, users &amp; content
+              Manage your things
             </p>
           </div>
         </div>

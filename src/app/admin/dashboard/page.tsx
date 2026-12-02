@@ -158,14 +158,6 @@ export default async function AdminDashboardPage() {
       <div className="pointer-events-none absolute right-0 top-40 h-80 w-80 rounded-full bg-gold/10 blur-3xl" />
 
       <div className="relative">
-        <div className="mb-6">
-          <h1 className="text-xl font-medium text-charcoal sm:text-2xl">
-            Dashboard
-          </h1>
-          <p className="mt-1 text-sm text-muted-teal">
-            Overview of your Manasik content
-          </p>
-        </div>
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
           <div className="rounded-2xl border border-soft-beige bg-card p-5 shadow-sm">
