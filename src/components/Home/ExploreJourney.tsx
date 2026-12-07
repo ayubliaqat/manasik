@@ -250,10 +250,10 @@ const categories: Category[] = [
     featured: true,
   },
   {
-    title: "Practical Guidance",
+    title: "Ziyaraat Guide",
     description:
-      "Useful advice for preparation, planning, travel, and every stage between.",
-    href: "/preparation",
+      "Useful Ziyaraat guide, planning, travel, and every stage between.",
+    href: "/ziyaraat-guide",
     icon: BookOpen,
     label: "Guidance",
     Art: GuidanceArt,
@@ -268,10 +268,10 @@ const categories: Category[] = [
     Art: DuaArt,
   },
   {
-    title: "Travel & Visa",
+    title: "Travel Tips",
     description:
       "Important travel requirements, visa information, and preparation tips.",
-    href: "/visa",
+    href: "/travel-tips",
     icon: Plane,
     label: "Travel",
     Art: TravelArt,
@@ -459,7 +459,7 @@ export default function ExploreJourney() {
             Planning Hajj or Umrah? Looking for a dua, or a tool to help you
             prepare? You’ll find it all in one place.{" "}
             <span className="font-semibold text-white">
-              Manasik has step-by-step Hajj and Umrah guides, Ziyarat
+              Islam Religion has step-by-step Hajj and Umrah guides, Ziyarat
               information,
             </span>{" "}
             duas with their references and practical Islamic tools.
