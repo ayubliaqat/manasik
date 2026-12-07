@@ -1,18 +1,19 @@
-import Link from "next/link"
-import type { ReactElement, ReactNode } from "react"
-import { ArrowRight } from "lucide-react"
+import Link from "next/link";
+import type { ReactElement, ReactNode } from "react";
+import { ArrowRight } from "lucide-react";
 
-type Accent = "emerald" | "gold"
+type Accent = "emerald" | "gold";
 
-type IconProps = { className?: string }
+type IconProps = { className?: string };
 
 type Tool = {
-  title: string
-  description: string
-  href: string
-  icon: (props: IconProps) => ReactElement
-  accent: Accent
-}
+  title: string;
+  description: string;
+  cta: string;
+  href: string;
+  icon: (props: IconProps) => ReactElement;
+  accent: Accent;
+};
 
 function IconBase({
   className,
@@ -31,7 +32,7 @@ function IconBase({
     >
       {children}
     </svg>
-  )
+  );
 }
 
 /* Hajj Checklist */
@@ -40,11 +41,19 @@ function ClipboardIcon({ className }: IconProps) {
     { y: 10.5, delay: "0s" },
     { y: 14.5, delay: "0.6s" },
     { y: 18.5, delay: "1.2s" },
-  ]
+  ];
 
   return (
     <IconBase className={className}>
-      <rect x="5" y="4" width="14" height="17" rx="2.2" fill="currentColor" fillOpacity="0.12" />
+      <rect
+        x="5"
+        y="4"
+        width="14"
+        height="17"
+        rx="2.2"
+        fill="currentColor"
+        fillOpacity="0.12"
+      />
       <rect x="9" y="2.5" width="6" height="3.2" rx="1" />
       {rows.map(({ y, delay }) => (
         <g key={y}>
@@ -59,14 +68,22 @@ function ClipboardIcon({ className }: IconProps) {
         </g>
       ))}
     </IconBase>
-  )
+  );
 }
 
 /* Umrah Packing List */
 function SuitcaseIcon({ className }: IconProps) {
   return (
     <IconBase className={className}>
-      <rect x="4" y="9" width="16" height="11.5" rx="2.2" fill="currentColor" fillOpacity="0.12" />
+      <rect
+        x="4"
+        y="9"
+        width="16"
+        height="11.5"
+        rx="2.2"
+        fill="currentColor"
+        fillOpacity="0.12"
+      />
       <g className="pt-bob">
         <path d="M9 9V7.2A1.2 1.2 0 0 1 10.2 6h3.6A1.2 1.2 0 0 1 15 7.2V9" />
       </g>
@@ -80,17 +97,25 @@ function SuitcaseIcon({ className }: IconProps) {
         />
       </g>
     </IconBase>
-  )
+  );
 }
 
 /* Cost Estimator */
 function CalculatorIcon({ className }: IconProps) {
-  const cols = [9, 12, 15]
-  const rows = [12.4, 15.6, 18.8]
+  const cols = [9, 12, 15];
+  const rows = [12.4, 15.6, 18.8];
 
   return (
     <IconBase className={className}>
-      <rect x="5" y="2.5" width="14" height="19" rx="2.2" fill="currentColor" fillOpacity="0.12" />
+      <rect
+        x="5"
+        y="2.5"
+        width="14"
+        height="19"
+        rx="2.2"
+        fill="currentColor"
+        fillOpacity="0.12"
+      />
       <rect x="7.5" y="5" width="9" height="3.8" rx="0.9" />
       <rect
         className="pt-digits text-gold"
@@ -117,12 +142,12 @@ function CalculatorIcon({ className }: IconProps) {
         )),
       )}
     </IconBase>
-  )
+  );
 }
 
 /* Zakat Calculator */
 function CoinsIcon({ className }: IconProps) {
-  const coins = [18.2, 14.8]
+  const coins = [18.2, 14.8];
 
   return (
     <IconBase className={className}>
@@ -133,18 +158,36 @@ function CoinsIcon({ className }: IconProps) {
             fill="currentColor"
             fillOpacity="0.12"
           />
-          <ellipse cx="12" cy={y} rx="6" ry="2.3" fill="currentColor" fillOpacity="0.12" />
+          <ellipse
+            cx="12"
+            cy={y}
+            rx="6"
+            ry="2.3"
+            fill="currentColor"
+            fillOpacity="0.12"
+          />
         </g>
       ))}
       <g className="text-gold">
         <g className="pt-drop">
-          <path d="M6 11.4 v2.2 a6 2.3 0 0 0 12 0 v-2.2" fill="currentColor" fillOpacity="0.2" />
-          <ellipse cx="12" cy="11.4" rx="6" ry="2.3" fill="currentColor" fillOpacity="0.2" />
+          <path
+            d="M6 11.4 v2.2 a6 2.3 0 0 0 12 0 v-2.2"
+            fill="currentColor"
+            fillOpacity="0.2"
+          />
+          <ellipse
+            cx="12"
+            cy="11.4"
+            rx="6"
+            ry="2.3"
+            fill="currentColor"
+            fillOpacity="0.2"
+          />
           <path d="M10.6 11.4 H13.4" strokeWidth="1.3" />
         </g>
       </g>
     </IconBase>
-  )
+  );
 }
 
 /* 99 Names of Allah */
@@ -168,18 +211,18 @@ function NamesOfAllahIcon({ className }: IconProps) {
         strokeWidth="0.6"
       />
     </IconBase>
-  )
+  );
 }
 
 /* Tasbih Counter */
 function TasbihIcon({ className }: IconProps) {
   const beads = Array.from({ length: 10 }, (_, i) => {
-    const angle = (i * Math.PI * 2) / 10 - Math.PI / 2
+    const angle = (i * Math.PI * 2) / 10 - Math.PI / 2;
     return {
       x: 12 + Math.cos(angle) * 7,
       y: 12 + Math.sin(angle) * 7,
-    }
-  })
+    };
+  });
 
   return (
     <IconBase className={className}>
@@ -199,7 +242,7 @@ function TasbihIcon({ className }: IconProps) {
       <circle cx="12" cy="12" r="2.1" fill="currentColor" fillOpacity="0.13" />
       <path d="M12 14.2v2.3m-1.3 0h2.6" />
     </IconBase>
-  )
+  );
 }
 
 /* Qibla Finder */
@@ -219,7 +262,7 @@ function QiblaIcon({ className }: IconProps) {
       </g>
       <circle cx="12" cy="12" r="1.1" fill="currentColor" />
     </IconBase>
-  )
+  );
 }
 
 /* Noorani Qaida */
@@ -238,9 +281,12 @@ function QaidaIcon({ className }: IconProps) {
       />
       <path d="M3.5 6.3c3.2-.9 5.9-.2 8.5 1.8v12c-2.6-2-5.3-2.7-8.5-1.8v-12Z" />
       <path d="M20.5 6.3c-3.2-.9-5.9-.2-8.5 1.8v12c2.6-2 5.9-.7 8.5-.8v-13Z" />
-      <path d="M6 9.5c1.5-.2 2.9.1 4.2.9M6 12.4c1.5-.2 2.9.1 4.2.9M18 9.5c-1.5-.2-2.9.1-4.2.9M18 12.4c-1.5-.2-2.9.1-4.2.9" strokeWidth="1.2" />
+      <path
+        d="M6 9.5c1.5-.2 2.9.1 4.2.9M6 12.4c1.5-.2 2.9.1 4.2.9M18 9.5c-1.5-.2-2.9.1-4.2.9M18 12.4c-1.5-.2-2.9.1-4.2.9"
+        strokeWidth="1.2"
+      />
     </IconBase>
-  )
+  );
 }
 
 /* Prayer Times */
@@ -250,7 +296,12 @@ function ClockIcon({ className }: IconProps) {
       <circle cx="12" cy="12" r="9" fill="currentColor" fillOpacity="0.12" />
       <circle cx="12" cy="12" r="9" />
       {[0, 90, 180, 270].map((angle) => (
-        <path key={angle} d="M12 3.7V5.5" transform={`rotate(${angle} 12 12)`} opacity="0.55" />
+        <path
+          key={angle}
+          d="M12 3.7V5.5"
+          transform={`rotate(${angle} 12 12)`}
+          opacity="0.55"
+        />
       ))}
       <path d="M12 12V8.8" transform="rotate(130 12 12)" strokeWidth="1.8" />
       <g className="pt-hand text-gold">
@@ -258,14 +309,22 @@ function ClockIcon({ className }: IconProps) {
       </g>
       <circle cx="12" cy="12" r="1.2" fill="currentColor" />
     </IconBase>
-  )
+  );
 }
 
 /* Mosque Finder */
 function MosqueIcon({ className }: IconProps) {
   return (
     <IconBase className={className}>
-      <rect x="5.5" y="12.5" width="13" height="8.5" rx="1" fill="currentColor" fillOpacity="0.12" />
+      <rect
+        x="5.5"
+        y="12.5"
+        width="13"
+        height="8.5"
+        rx="1"
+        fill="currentColor"
+        fillOpacity="0.12"
+      />
       <path
         d="M7 12.5C7 9 9.6 7.6 12 5.8C14.4 7.6 17 9 17 12.5"
         fill="currentColor"
@@ -284,14 +343,22 @@ function MosqueIcon({ className }: IconProps) {
         />
       </g>
     </IconBase>
-  )
+  );
 }
 
 /* Hijri Converter */
 function CalendarIcon({ className }: IconProps) {
   return (
     <IconBase className={className}>
-      <rect x="3.5" y="5" width="17" height="15.5" rx="2.4" fill="currentColor" fillOpacity="0.12" />
+      <rect
+        x="3.5"
+        y="5"
+        width="17"
+        height="15.5"
+        rx="2.4"
+        fill="currentColor"
+        fillOpacity="0.12"
+      />
       <path d="M3.5 10H20.5" />
       <path d="M8 3V6.6M16 3V6.6" />
       <g className="text-gold">
@@ -306,7 +373,7 @@ function CalendarIcon({ className }: IconProps) {
         </g>
       </g>
     </IconBase>
-  )
+  );
 }
 
 /* Ramadan Counter */
@@ -314,13 +381,21 @@ function LanternIcon({ className }: IconProps) {
   return (
     <IconBase className={className}>
       <path d="M12 1.8V4.2" />
-      <path d="M9.6 6.2L10.6 4.2H13.4L14.4 6.2Z" fill="currentColor" fillOpacity="0.12" />
+      <path
+        d="M9.6 6.2L10.6 4.2H13.4L14.4 6.2Z"
+        fill="currentColor"
+        fillOpacity="0.12"
+      />
       <path
         d="M8.2 6.2H15.8L17 14.2Q17 17.8 12 19Q7 17.8 7 14.2Z"
         fill="currentColor"
         fillOpacity="0.12"
       />
-      <path d="M10.4 6.4L9.4 16.9M13.6 6.4L14.6 16.9" opacity="0.5" strokeWidth="1.2" />
+      <path
+        d="M10.4 6.4L9.4 16.9M13.6 6.4L14.6 16.9"
+        opacity="0.5"
+        strokeWidth="1.2"
+      />
       <g className="text-gold">
         <path
           className="pt-twinkle"
@@ -331,7 +406,7 @@ function LanternIcon({ className }: IconProps) {
       </g>
       <path d="M12 19V21.2M10.8 21.5H13.2" />
     </IconBase>
-  )
+  );
 }
 
 /* Inheritance Calculator */
@@ -346,120 +421,154 @@ function ScaleIcon({ className }: IconProps) {
           opacity="0.6"
           strokeWidth="1.2"
         />
-        <path d="M2.2 12.5H6.8a2.3 2 0 0 1-4.6 0Z" fill="currentColor" fillOpacity="0.12" />
+        <path
+          d="M2.2 12.5H6.8a2.3 2 0 0 1-4.6 0Z"
+          fill="currentColor"
+          fillOpacity="0.12"
+        />
         <g className="text-gold">
-          <path d="M17.2 12.5H21.8a2.3 2 0 0 1-4.6 0Z" fill="currentColor" fillOpacity="0.25" />
+          <path
+            d="M17.2 12.5H21.8a2.3 2 0 0 1-4.6 0Z"
+            fill="currentColor"
+            fillOpacity="0.25"
+          />
         </g>
       </g>
       <circle cx="12" cy="6.5" r="1.3" fill="currentColor" />
     </IconBase>
-  )
+  );
 }
 
 export const tools: Tool[] = [
   {
     title: "Hajj Checklist",
-    description: "Tick off documents, rituals and preparations step by step.",
+    description:
+      "Use the Hajj Checklist to keep your documents, rituals and preparations in one place.",
+    cta: "Hajj Packing Checker",
     href: "/islamic-tools/hajj-packing-checklist",
     icon: ClipboardIcon,
     accent: "emerald",
   },
   {
     title: "Umrah Packing List",
-    description: "Everything to pack for men, women and families.",
+    description:
+      "Check the Umrah Packing List to see what to bring, whether you travel alone or with family.",
+    cta: "Umrah Packing Checker",
     href: "/islamic-tools/umrah-packing-checklist",
     icon: SuitcaseIcon,
     accent: "gold",
   },
   {
     title: "Cost Estimator",
-    description: "Plan your flights, stay and daily spending in one place.",
+    description:
+      "Try the Cost Estimator for a rough idea of flights, hotels, transport and daily spending.",
+    cta: "Cost Estimator",
     href: "/islamic-tools/hajj-umrah-cost-estimator",
     icon: CalculatorIcon,
     accent: "emerald",
   },
   {
     title: "Zakat Calculator",
-    description: "Work out your zakat on savings, gold, silver and more.",
+    description:
+      "Use the Zakat Calculator to find out the Zakat you owe on your savings, gold and silver.",
+    cta: "Zakat Calculator",
     href: "/islamic-tools/zakat-calculator",
     icon: CoinsIcon,
     accent: "gold",
   },
   {
     title: "99 Names of Allah",
-    description: "Explore the beautiful names of Allah and their meanings.",
+    description:
+      "Read the 99 Names of Allah with their meanings and learn them at your own pace.",
+    cta: "99 Names of Allah",
     href: "/islamic-tools/99-names-of-allah",
     icon: NamesOfAllahIcon,
     accent: "emerald",
   },
   {
     title: "Tasbih Counter",
-    description: "Keep track of your dhikr with a simple digital counter.",
+    description:
+      "Use the Tasbih Counter to keep track of your dhikr, tap by tap, wherever you are.",
+    cta: "Tasbih Counter",
     href: "/islamic-tools/tasbih-counter",
     icon: TasbihIcon,
     accent: "gold",
   },
   {
     title: "Qibla Finder",
-    description: "Find the direction of the Kaaba from anywhere in the world.",
+    description:
+      "Use the Qibla Finder to see the direction of the Kaaba from wherever you are.",
+    cta: "Qibla Finder",
     href: "/islamic-tools/qibla-direction",
     icon: QiblaIcon,
     accent: "emerald",
   },
   {
     title: "Noorani Qaida",
-    description: "Build your Quran reading foundations step by step.",
+    description:
+      "Learn with the Noorani Qaida to build your Quran reading basics, one lesson at a time.",
+    cta: "Noorani Qaida",
     href: "/islamic-tools/noorani-qaida",
     icon: QaidaIcon,
     accent: "gold",
   },
   {
     title: "Prayer Times",
-    description: "See today's prayer times for your location.",
+    description:
+      "Check Prayer Times to see today's five daily prayers based on your location.",
+    cta: "Prayer Times",
     href: "/islamic-tools/prayer-times",
     icon: ClockIcon,
     accent: "emerald",
   },
   {
     title: "Mosque Finder",
-    description: "Find mosques near you on a live map, with distances.",
+    description:
+      "Use the Mosque Finder to find mosques near you on a live map, with distances.",
+    cta: "Mosque Finder",
     href: "/islamic-tools/mosque-finder",
     icon: MosqueIcon,
     accent: "gold",
   },
   {
     title: "Hijri Converter",
-    description: "Convert dates between the Hijri and Gregorian calendars.",
+    description:
+      "Use the Hijri Converter to switch dates between the Hijri and Gregorian calendars.",
+    cta: "Hijri Converter",
     href: "/islamic-tools/hijri-date-converter",
     icon: CalendarIcon,
     accent: "emerald",
   },
   {
     title: "Ramadan Counter",
-    description: "Count down to Ramadan and keep track of the days.",
+    description:
+      "Use the Ramadan Counter to count down the days left until Ramadan begins.",
+    cta: "Ramadan Counter",
     href: "/islamic-tools/ramadan-counter",
     icon: LanternIcon,
     accent: "gold",
   },
   {
     title: "Inheritance Calculator",
-    description: "Work out each heir's share under Islamic inheritance law.",
+    description:
+      "Use the Inheritance Calculator to work out each heir's share under Islamic law.",
+    cta: "Inheritance Calculator",
     href: "/islamic-tools/inheritance-calculator",
     icon: ScaleIcon,
     accent: "emerald",
   },
-]
+];
 
 const ACCENT_STYLES: Record<
   Accent,
   {
-    border: string
-    bar: string
-    glow: string
-    iconBox: string
-    icon: string
-    number: string
-    button: string
+    border: string;
+    bar: string;
+    glow: string;
+    iconBox: string;
+    icon: string;
+    number: string;
+    button: string;
   }
 > = {
   emerald: {
@@ -484,7 +593,7 @@ const ACCENT_STYLES: Record<
     button:
       "border-gold/40 bg-gold/10 text-deep-teal group-hover:border-gold/65 group-hover:bg-gold/20",
   },
-}
+};
 
 const motionCss = `
 @keyframes pt-rise {
@@ -556,7 +665,7 @@ const motionCss = `
     animation: none !important;
   }
 }
-`
+`;
 
 export default function PlanningTools() {
   return (
@@ -600,19 +709,19 @@ export default function PlanningTools() {
                 </svg>
               </span>
             </h2>
-
-            <p className="mx-auto mt-4 max-w-2xl text-[15px] leading-relaxed text-muted-teal">
-              Explore practical tools for pilgrimage planning, daily worship
-              and Quran learning.
-            </p>
+            <p className="mx-auto mt-4 max-w-3xl text-[15px] leading-relaxed text-muted-teal">
+              Need help with Hajj and Umrah preparation? Check what to pack,
+              work out your costs and calculate your Zakat, all in one place and
+              all free.
+            </p>{" "}
           </div>
         </div>
 
         {/* All tool cards. Flex-wrap keeps a short last row centred, whatever the number of tools. */}
         <div className="flex flex-wrap justify-center gap-4">
           {tools.map((tool, index) => {
-            const Icon = tool.icon
-            const styles = ACCENT_STYLES[tool.accent]
+            const Icon = tool.icon;
+            const styles = ACCENT_STYLES[tool.accent];
 
             return (
               <div
@@ -680,18 +789,18 @@ export default function PlanningTools() {
                       transition-all duration-300 ${styles.button}
                     `}
                   >
-                    Open tool
+                    {tool.cta}
                     <ArrowRight
-                      className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1"
+                      className="h-3.5 w-3.5 shrink-0 transition-transform duration-300 group-hover:translate-x-1"
                       aria-hidden="true"
                     />
                   </span>
                 </Link>
               </div>
-            )
+            );
           })}
         </div>
       </div>
     </section>
-  )
+  );
 }

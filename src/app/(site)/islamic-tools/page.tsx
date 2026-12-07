@@ -133,7 +133,7 @@ const guideSections: ArticleSection[] = [
     heading: "Do Our Islamic Tools Provide Real-Time and Updated Information?",
     paragraphs: [
       "Some information changes throughout the day, some changes with the Islamic calendar, and some stays the same. This is why it would be misleading to describe every online resource as a real-time service.",
-      "For example, prayer schedules are tied to the date, geographical location and selected calculation method. [Mosque Finder](/tools/mosque-finder) offers a live map with distances, depending on the available location information. A Hijri date conversion, on the other hand, follows the calendar convention used by the converter and may not match every local moon-sighting announcement.",
+      "For example, prayer schedules are tied to the date, geographical location and selected calculation method. [Mosque Finder](/islamic-tools/mosque-finder) offers a live map with distances, depending on the available location information. A Hijri date conversion, on the other hand, follows the calendar convention used by the converter and may not match every local moon-sighting announcement.",
       "It helps to understand three different types of information:",
     ],
     bullets: [
@@ -254,7 +254,7 @@ const guideSections: ArticleSection[] = [
       "Perhaps you have found the tool you needed but there is something else you want to understand. Maybe you are preparing for pilgrimage, looking for a particular dua or planning your visit to important Islamic historical places.",
       "You can continue exploring through our other resources.",
       "If Hajj is on your mind, start with our [Hajj Guide](/hajj-guide). For those planning Umrah our [Umrah Guide](/umrah-guide) provides further guidance for the journey. You can also browse our [Duas](/duas) collection for supplications from the Quran and Sunnah.",
-      "Planning visits to Makkah and Madinah? Our [Ziyaaraat Guide](/ziyaaraat-guide) introduces important historical places while our [Travel Tips](/travel-tips) page covers practical considerations for travelling.",
+      "Planning visits to Makkah and Madinah? Our [Ziyaraat Guide](/ziyaraat-guide) introduces important historical places while our [Travel Tips](/travel-tips) page covers practical considerations for travelling.",
       "Each resource covers a different part of the journey so you can explore what is relevant without having to read everything at once.",
     ],
   },
@@ -506,7 +506,7 @@ export default function ToolsPage() {
 
           <p className="mx-auto mt-6 max-w-2xl text-[15px] leading-relaxed text-white/80 sm:text-base">
             Planning Hajj or Umrah? Need prayer times, or help learning to read
-            the Quran? Manasik puts free Islamic tools in one place.
+            the Quran? Islam Religion puts free Islamic tools in one place.
           </p>
         </div>
 
