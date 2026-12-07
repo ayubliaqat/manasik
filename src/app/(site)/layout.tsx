@@ -25,6 +25,9 @@ export const metadata: Metadata = {
     "Islamic Duas",
     "Ziyaraat guides",
   ],
+  alternates: {
+    canonical: "./",
+  },
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
