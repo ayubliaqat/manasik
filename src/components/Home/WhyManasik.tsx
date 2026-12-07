@@ -25,7 +25,7 @@ const audiences = [
   },
   {
     icon: MapPinned,
-    title: "Helpful Duas and Ziyarat Guides",
+    title: "Helpful Duas and Ziyaraat Guides",
   },
   {
     icon: UsersRound,
@@ -167,7 +167,7 @@ export default function WhoIsItFor() {
 
             <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-muted-teal">
               Preparing for Hajj or Umrah? Looking for duas or a helpful
-              Islamic tools? Manasik brings practical guides, religious
+              Islamic tools? Islam Religion brings practical guides, religious
               resources and free tools together to help you find what you need
               with ease.
             </p>

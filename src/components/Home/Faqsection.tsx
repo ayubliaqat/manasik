@@ -7,7 +7,7 @@ const faqs = [
   {
     question: "What can I find on Islam Religion?",
     answer:
-      "You can find Hajj and Umrah guides, free Islamic tools, Duas, Ziyaaraat information, travel tips and helpful Islamic articles. Everything is brought together to make it easier to find useful information for your journey and everyday learning.",
+      "You can find Hajj and Umrah guides, free Islamic tools, Duas, Ziyaraat information, travel tips and helpful Islamic articles. Everything is brought together to make it easier to find useful information for your journey and everyday learning.",
   },
   {
     question: "Are the Hajj and Umrah guides free?",
@@ -35,9 +35,9 @@ const faqs = [
       "Yes. Our Hajj and Umrah guides are written with first-time pilgrims in mind. They explain the rituals, requirements and preparations in clear steps so you can understand what to expect.",
   },
   {
-    question: "Where can I read about Ziyaaraat and Islamic historical places?",
+    question: "Where can I read about Ziyaraat and Islamic historical places?",
     answer:
-      "Our Ziyaaraat Guide introduces important places and historical sites connected to Islamic history and pilgrimage. You can explore the information and learn more about these places for free.",
+      "Our Ziyaraat Guide introduces important places and historical sites connected to Islamic history and pilgrimage. You can explore the information and learn more about these places for free.",
   },
   {
     question: "Can I use the site for everyday Islamic learning?",

@@ -429,7 +429,7 @@ export default function ExploreJourney() {
           </div>
 
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-gold-light">
-            Explore Manasik
+            Explore Islam Religion
           </p>
 
           <h2 className="text-balance font-heading text-[28px] font-bold leading-[1.2] tracking-[-0.02em] text-white sm:text-[34px] lg:text-[40px]">
@@ -459,7 +459,7 @@ export default function ExploreJourney() {
             Planning Hajj or Umrah? Looking for a dua, or a tool to help you
             prepare? You’ll find it all in one place.{" "}
             <span className="font-semibold text-white">
-              Islam Religion has step-by-step Hajj and Umrah guides, Ziyarat
+              Islam Religion has step-by-step Hajj and Umrah guides, Ziyaraat
               information,
             </span>{" "}
             duas with their references and practical Islamic tools.

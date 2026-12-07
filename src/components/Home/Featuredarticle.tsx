@@ -139,7 +139,7 @@ export default async function FeaturedBlog() {
 
             <p className="mx-auto mt-4 max-w-3xl text-[15px] leading-relaxed text-muted-teal">
               Looking for Hajj and Umrah guides or need help with Islamic
-              tools? We’ve got helpful guides, Ziyarat tips and duas to help
+              tools? We’ve got helpful guides, Ziyaraat tips and duas to help
               you prepare for your journey and learn more about your faith.
             </p>
           </div>

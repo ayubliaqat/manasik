@@ -5,7 +5,7 @@ const audience = [
   "Muslims seeking practical Islamic tools and everyday resources",
   "Beginners learning Islamic beliefs, worship and practices",
   "Muslims looking for authentic duas, supplications and their meanings",
-  "Reliable Islamic Ziyaaraat guides and historical information",
+  "Reliable Islamic Ziyaraat guides and historical information",
   "Step-by-step Islamic guidance for worship, travel and daily life",
 ];
 
