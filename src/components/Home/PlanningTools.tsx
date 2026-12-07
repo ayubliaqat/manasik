@@ -1,3 +1,4 @@
+import type { ReactElement, ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
@@ -8,8 +9,9 @@ type IconProps = { className?: string };
 type Tool = {
   title: string;
   description: string;
+  cta: string;
   href: string;
-  icon: (props: IconProps) => React.ReactElement;
+  icon: (props: IconProps) => ReactElement;
   accent: Accent;
 };
 
@@ -21,7 +23,7 @@ type Tool = {
 function IconBase({
   className,
   children,
-}: IconProps & { children: React.ReactNode }) {
+}: IconProps & { children: ReactNode }) {
   return (
     <svg
       aria-hidden="true"
@@ -203,33 +205,42 @@ function CoinsIcon({ className }: IconProps) {
 const tools: Tool[] = [
   {
     title: "Hajj Checklist",
-    description: "Tick off documents, rituals and preparations step by step.",
+    description:
+      "Getting ready for Hajj? There is quite a lot to remember before you leave. Our Hajj Checklist helps you keep track of important documents, travel arrangements, Ihram essentials and other things you need to prepare.",
+    cta: "Open Hajj Checklist",
     href: "/islamic-tools/hajj-packing-checklist",
     icon: ClipboardIcon,
     accent: "emerald",
   },
   {
     title: "Umrah Packing List",
-    description: "Everything to pack for men, women and families.",
+    description:
+      "Wondering what to pack for Umrah? Our Umrah Packing List helps you organise your travel essentials from Ihram clothing and personal items to important documents. It includes useful packing reminders for men, women and families.",
+    cta: "Open Umrah Packing List",
     href: "/islamic-tools/umrah-packing-checklist",
     icon: SuitcaseIcon,
     accent: "gold",
   },
   {
-    title: "Cost Estimator",
-    description: "Plan your flights, stay and daily spending in one place.",
+    title: "Hajj Cost Estimator",
+    description:
+      "Planning your Hajj budget? Use our Hajj Cost Estimator to get an idea of your expected expenses. Add your available details to estimate costs such as flights and accommodation, transport and daily spending.",
+    cta: "Estimate Hajj Cost",
     href: "/islamic-tools/hajj-umrah-cost-estimator",
     icon: CalculatorIcon,
     accent: "emerald",
   },
   {
     title: "Zakat Calculator",
-    description: "Work out your zakat on savings, gold, silver and more.",
+    description:
+      "Not sure how much Zakat you need to pay? Our Zakat Calculator helps you estimate the amount due on eligible savings, gold, silver and other supported assets.",
+    cta: "Calculate Zakat",
     href: "/islamic-tools/zakat-calculator",
     icon: CoinsIcon,
     accent: "gold",
   },
 ];
+
 const ACCENT_STYLES: Record<
   Accent,
   {
@@ -367,7 +378,7 @@ export default function PlanningTools() {
             "
           />
 
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-3xl text-center">
             <h2
               className="
                 text-balance
@@ -380,9 +391,9 @@ export default function PlanningTools() {
                 lg:text-[40px]
               "
             >
-              <span className="text-gold-light">100% Free</span>{" "}
+              <span className="text-gold-light">100% Free Islamic Tools</span>{" "}
               <span className="relative inline-block whitespace-nowrap text-emerald">
-                Islamic Tools
+                for Your Daily Needs
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 120 10"
@@ -406,12 +417,14 @@ export default function PlanningTools() {
                     vectorEffect="non-scaling-stroke"
                   />
                 </svg>
-              </span>
+              </span>{" "}
             </h2>
 
-            <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-muted-teal">
-              Use simple, helpful tools to plan your pilgrimage, manage your
-              budget and support your daily Islamic practice.
+            <p className="mx-auto mt-4 max-w-3xl text-[15px] leading-relaxed text-muted-teal">
+              Preparing for pilgrimage or taking care of everyday Islamic needs?
+              Our free Islamic tools can make things a little easier. Use them to
+              plan your journey and keep track of important tasks and work out
+              useful calculations.
             </p>
           </div>
         </div>
@@ -490,7 +503,7 @@ export default function PlanningTools() {
                       ${styles.button}
                     `}
                   >
-                    Open tool
+                    {tool.cta}
                     <ArrowRight
                       className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1"
                       aria-hidden="true"

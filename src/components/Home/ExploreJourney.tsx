@@ -455,7 +455,7 @@ export default function ExploreJourney() {
             </span>
           </h2>
 
-          <p className="mx-auto mt-6 max-w-xl text-[15px] leading-relaxed text-white/75">
+          <p className="mx-auto mt-6 max-w-3xl text-[15px] leading-relaxed text-white/75">
             Planning Hajj or Umrah? Looking for a dua, or a tool to help you
             prepare? You’ll find it all in one place.{" "}
             <span className="font-semibold text-white">

@@ -1,14 +1,13 @@
-import Image from "next/image"
+import Image from "next/image";
 
 const audience = [
-  "First-time Hajj pilgrims",
-  "People preparing for Umrah",
-  "Families planning their pilgrimage",
-  "New Muslims learning the rites",
-  "Muslims looking for authentic duas",
-  "Visitors exploring Ziyarat",
-  "Anyone using Islamic tools and resources",
-]
+  "Muslims preparing for Hajj and Umrah",
+  "Muslims seeking practical Islamic tools and everyday resources",
+  "Beginners learning Islamic beliefs, worship and practices",
+  "Muslims looking for authentic duas, supplications and their meanings",
+  "Reliable Islamic Ziyaaraat guides and historical information",
+  "Step-by-step Islamic guidance for worship, travel and daily life",
+];
 
 export default function WhoIsManasikFor() {
   return (
@@ -32,7 +31,7 @@ export default function WhoIsManasikFor() {
             >
               <span className="text-gold-light">Who Is</span>{" "}
               <span className="relative inline-block whitespace-nowrap text-emerald">
-                Manasik For?
+                Islam Religlion For?
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 120 10"
@@ -60,11 +59,13 @@ export default function WhoIsManasikFor() {
             </h2>
 
             <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-muted-teal">
-              Manasik is for anyone who wants to approach Hajj or Umrah with
-              greater understanding, preparation and confidence. Whether this
-              is your first journey or you simply want to refresh your
-              knowledge, our guides bring the essential information together
-              in one clear place.
+              Every Islamic journey is different. Some people are preparing for
+              Hajj for the first time, while others are planning Umrah or simply
+              looking to learn more about their faith. Islam Religion brings
+              together practical tools, pilgrimage guidance and useful Islamic
+              resources to help people find the information they need. Take a
+              look around, explore our guides and find resources that can help
+              you along the way.
             </p>
 
             {/* Bullet list: single column, fixed gap */}
@@ -89,11 +90,7 @@ export default function WhoIsManasikFor() {
                       ring-1 ring-emerald/20
                     "
                   >
-                    <svg
-                      viewBox="0 0 12 12"
-                      fill="none"
-                      className="h-3 w-3"
-                    >
+                    <svg viewBox="0 0 12 12" fill="none" className="h-3 w-3">
                       <path
                         d="M2.25 6.1 4.8 8.5 9.75 3.5"
                         stroke="currentColor"
@@ -186,5 +183,5 @@ export default function WhoIsManasikFor() {
         </div>
       </div>
     </section>
-  )
+  );
 }

@@ -137,8 +137,8 @@ export default async function FeaturedBlog() {
               </span>
             </h2>
 
-            <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-muted-teal">
-              Looking for Hajj and Umrah advice or need help with Islamic
+            <p className="mx-auto mt-4 max-w-3xl text-[15px] leading-relaxed text-muted-teal">
+              Looking for Hajj and Umrah guides or need help with Islamic
               tools? We’ve got helpful guides, Ziyarat tips and duas to help
               you prepare for your journey and learn more about your faith.
             </p>

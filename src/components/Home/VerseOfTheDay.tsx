@@ -534,7 +534,7 @@ export default function VerseOfTheDay() {
           {/* Translation + reference */}
           <Reveal from="right" delay={180} className="mt-3">
             {translation && (
-              <p className="mx-auto max-w-2xl text-[15px] leading-relaxed text-white/80">
+              <p className="mx-auto max-w-3xl text-[15px] leading-relaxed text-white/80">
                 “{translation}”
               </p>
             )}
@@ -555,7 +555,7 @@ export default function VerseOfTheDay() {
             </p>
 
             {detail && (
-              <p className="mx-auto mt-1.5 max-w-xl text-xs leading-relaxed text-white/60">
+              <p className="mx-auto mt-1.5 max-w-3xl text-xs leading-relaxed text-white/60">
                 {detail}
               </p>
             )}

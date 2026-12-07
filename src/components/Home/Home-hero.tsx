@@ -177,7 +177,11 @@ export default function Hero() {
   // Ask for the visitor's location as soon as the page loads
   useEffect(() => {
     if (typeof navigator === "undefined" || !navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition(onPosition, onGeoError, GEO_OPTIONS);
+    navigator.geolocation.getCurrentPosition(
+      onPosition,
+      onGeoError,
+      GEO_OPTIONS,
+    );
   }, [onPosition, onGeoError]);
 
   function handleLocate() {
@@ -186,7 +190,11 @@ export default function Hero() {
       return;
     }
     setGeo("locating");
-    navigator.geolocation.getCurrentPosition(onPosition, onGeoError, GEO_OPTIONS);
+    navigator.geolocation.getCurrentPosition(
+      onPosition,
+      onGeoError,
+      GEO_OPTIONS,
+    );
   }
 
   // Load prayer times for the current place (also returns that place's timezone)
@@ -315,7 +323,8 @@ export default function Hero() {
 
       {/* Content: same 7xl width and side padding as the header and footer */}
       <div className="relative z-10 flex items-center">
-<div className="mx-auto w-full max-w-7xl px-4 pb-12 pt-8 sm:px-6 sm:pb-14 sm:pt-10 lg:px-8 lg:pb-12 lg:pt-10">          <div className="flex flex-col items-center gap-7 sm:gap-8 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+        <div className="mx-auto w-full max-w-7xl px-4 pb-24 pt-8 sm:px-6 sm:pb-24 sm:pt-10 lg:px-8 lg:pb-24 lg:pt-10">
+          <div className="flex flex-col items-center gap-7 sm:gap-8 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
             {/* LEFT */}
             <div className="max-w-[570px] text-center lg:text-left">
               {/* Heading */}
@@ -347,16 +356,18 @@ export default function Hero() {
               {/* Description */}
               <p
                 className="hero-from-right mx-auto max-w-[510px] text-[14px]
-              leading-6 text-white/90
-              sm:text-[15px] sm:leading-6 lg:mx-0"
+leading-6 text-white/90
+sm:text-[15px] sm:leading-6 lg:mx-0"
                 style={{ animationDelay: "0.45s" }}
               >
-                Free{" "}
+                Preparing for Hajj or Umrah? Looking for a Dua or a useful
+                Islamic tools? Islam Religion brings helpful resources together
+                in one place. Explore step-by-step Hajj and Umrah guides, free{" "}
                 <span className="font-medium text-white underline decoration-gold-light decoration-2 underline-offset-4">
-                  Islamic tools,
-                </span>{" "}
-                Hajj and Umrah guides, Ziyaraat and authentic duas, all in one
-                place.
+                  Islamic tools
+                </span>
+                , Ziyaaraat guides and travel tips to help you prepare, learn
+                and feel more confident about your journey.
               </p>
 
               {/* CTA buttons */}

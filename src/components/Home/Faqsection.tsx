@@ -5,31 +5,46 @@ import { ChevronDown } from "lucide-react"
 
 const faqs = [
   {
-    question: "What can I find on Manasik?",
+    question: "What can I find on Islam Religion?",
     answer:
-      "Manasik is a place for Hajj and Umrah guides, Ziyarat information, duas and a few handy Islamic tools. Use it to get ready for your pilgrimage and learn at whatever pace suits you.",
+      "You can find Hajj and Umrah guides, free Islamic tools, Duas, Ziyaaraat information, travel tips and helpful Islamic articles. Everything is brought together to make it easier to find useful information for your journey and everyday learning.",
   },
   {
     question: "Are the Hajj and Umrah guides free?",
     answer:
-      "Yes, they're free. Read through the rituals, plan your trip and see what to expect before you go.",
+      "Yes, every Hajj and Umrah guide on the site is free to read. They cover how to prepare, what the rituals involve and what happens at each stage of the journey.",
   },
   {
-    question: "What Islamic tools can I use?",
+    question: "What free Islamic tools do you have?",
     answer:
-      "There are free tools for planning your pilgrimage and working out a budget, plus guides to help with your wider learning.",
+      "We offer a Hajj Checklist, Umrah Packing List, Hajj Cost Estimator, Zakat Calculator, Qibla Direction Finder, Prayer Times and a Tasbih Counter. All these tools are free to use, and we continue to add more resources over time.",
   },
   {
-    question: "Are there duas and Ziyarat guides?",
+    question: "How can Islam Religion help me prepare for Hajj or Umrah?",
     answer:
-      "Yes. The duas and Ziyarat guides cover the key supplications and the places you'll visit. Each guide lists its references, so you can see where the information comes from.",
+      "Start with our guides to understand the rituals and what you need to do before travelling. Then use the checklists to organise your packing and the cost estimator to plan your budget.",
   },
   {
-    question: "How can Manasik help me prepare for Hajj or Umrah?",
+    question: "Are the Duas on this website authentic?",
     answer:
-      "We bring the key information together, from learning the rituals to organising your plans. Explore the guides and tools you need, then use them to prepare for your journey step by step.",
+      "We provide Arabic text, English translations and references wherever available. You can explore Duas for daily routines, worship and specific occasions, all free to read.",
   },
-]
+  {
+    question: "Is there anything for first-time pilgrims?",
+    answer:
+      "Yes. Our Hajj and Umrah guides are written with first-time pilgrims in mind. They explain the rituals, requirements and preparations in clear steps so you can understand what to expect.",
+  },
+  {
+    question: "Where can I read about Ziyaaraat and Islamic historical places?",
+    answer:
+      "Our Ziyaaraat Guide introduces important places and historical sites connected to Islamic history and pilgrimage. You can explore the information and learn more about these places for free.",
+  },
+  {
+    question: "Can I use the site for everyday Islamic learning?",
+    answer:
+      "Of course. You can use Islam Religion to explore Duas, check prayer times, use the Tasbih Counter and read helpful Islamic articles. These resources support everyday learning and are free to access.",
+  },
+];
 
 export default function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0)
@@ -86,10 +101,10 @@ export default function FaqSection() {
             </span>
           </h2>
 
-          <p className="mx-auto mt-6 max-w-xl text-[15px] leading-relaxed text-muted-teal lg:mx-0">
-            Got a question about Hajj, Umrah or how Manasik works? Here are
+          <p className="mx-auto mt-6 max-w-3xl text-[15px] leading-relaxed text-muted-teal lg:mx-0">
+            Got a question about Hajj and Umrah or how Islam Religion works? Here are
             quick answers to the things people ask most. Can&apos;t find what
-            you need? Explore our guides and tools for more detail.
+            you need? Explore our guides and islamic tools for more detail.
           </p>
         </div>
 

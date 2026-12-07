@@ -321,8 +321,8 @@ const toolsFaqs: FaqItem[] = [
       "Please let us know. Share the page link through our Contact Us page and point out the information you believe is incorrect. We'll review your feedback.",
   },
 ];
-const SITE_URL = "https://www.islam-religion.com"
-const PAGE_URL = `${SITE_URL}/islamic-tools`
+const SITE_URL = "https://www.islam-religion.com";
+const PAGE_URL = `${SITE_URL}/islamic-tools`;
 
 const toolsPageSchema = {
   "@context": "https://schema.org",
@@ -345,19 +345,84 @@ const toolsPageSchema = {
       name: "Free Islamic Tools",
       numberOfItems: 13,
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Hajj Checklist", url: `${PAGE_URL}/hajj-packing-checklist` },
-        { "@type": "ListItem", position: 2, name: "Umrah Packing List", url: `${PAGE_URL}/umrah-packing-checklist` },
-        { "@type": "ListItem", position: 3, name: "Cost Estimator", url: `${PAGE_URL}/hajj-umrah-cost-estimator` },
-        { "@type": "ListItem", position: 4, name: "Zakat Calculator", url: `${PAGE_URL}/zakat-calculator` },
-        { "@type": "ListItem", position: 5, name: "99 Names of Allah", url: `${PAGE_URL}/99-names-of-allah` },
-        { "@type": "ListItem", position: 6, name: "Tasbih Counter", url: `${PAGE_URL}/tasbih-counter` },
-        { "@type": "ListItem", position: 7, name: "Qibla Finder", url: `${PAGE_URL}/qibla-direction` },
-        { "@type": "ListItem", position: 8, name: "Noorani Qaida", url: `${PAGE_URL}/noorani-qaida` },
-        { "@type": "ListItem", position: 9, name: "Prayer Times", url: `${PAGE_URL}/prayer-times` },
-        { "@type": "ListItem", position: 10, name: "Mosque Finder", url: `${PAGE_URL}/mosque-finder` },
-        { "@type": "ListItem", position: 11, name: "Hijri Converter", url: `${PAGE_URL}/hijri-date-converter` },
-        { "@type": "ListItem", position: 12, name: "Ramadan Counter", url: `${PAGE_URL}/ramadan-counter` },
-        { "@type": "ListItem", position: 13, name: "Inheritance Calculator", url: `${PAGE_URL}/inheritance-calculator` },
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Hajj Checklist",
+          url: `${PAGE_URL}/hajj-packing-checklist`,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Umrah Packing List",
+          url: `${PAGE_URL}/umrah-packing-checklist`,
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: "Cost Estimator",
+          url: `${PAGE_URL}/hajj-umrah-cost-estimator`,
+        },
+        {
+          "@type": "ListItem",
+          position: 4,
+          name: "Zakat Calculator",
+          url: `${PAGE_URL}/zakat-calculator`,
+        },
+        {
+          "@type": "ListItem",
+          position: 5,
+          name: "99 Names of Allah",
+          url: `${PAGE_URL}/99-names-of-allah`,
+        },
+        {
+          "@type": "ListItem",
+          position: 6,
+          name: "Tasbih Counter",
+          url: `${PAGE_URL}/tasbih-counter`,
+        },
+        {
+          "@type": "ListItem",
+          position: 7,
+          name: "Qibla Finder",
+          url: `${PAGE_URL}/qibla-direction`,
+        },
+        {
+          "@type": "ListItem",
+          position: 8,
+          name: "Noorani Qaida",
+          url: `${PAGE_URL}/noorani-qaida`,
+        },
+        {
+          "@type": "ListItem",
+          position: 9,
+          name: "Prayer Times",
+          url: `${PAGE_URL}/prayer-times`,
+        },
+        {
+          "@type": "ListItem",
+          position: 10,
+          name: "Mosque Finder",
+          url: `${PAGE_URL}/mosque-finder`,
+        },
+        {
+          "@type": "ListItem",
+          position: 11,
+          name: "Hijri Converter",
+          url: `${PAGE_URL}/hijri-date-converter`,
+        },
+        {
+          "@type": "ListItem",
+          position: 12,
+          name: "Ramadan Counter",
+          url: `${PAGE_URL}/ramadan-counter`,
+        },
+        {
+          "@type": "ListItem",
+          position: 13,
+          name: "Inheritance Calculator",
+          url: `${PAGE_URL}/inheritance-calculator`,
+        },
       ],
     },
     {
@@ -379,21 +444,26 @@ const toolsPageSchema = {
       "@id": `${PAGE_URL}#breadcrumb`,
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-        { "@type": "ListItem", position: 2, name: "Islamic Tools", item: PAGE_URL },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Islamic Tools",
+          item: PAGE_URL,
+        },
       ],
     },
   ],
-}
+};
 
 export default function ToolsPage() {
   return (
     <main className="w-full overflow-x-clip">
-    <script
-  type="application/ld+json"
-  dangerouslySetInnerHTML={{
-    __html: JSON.stringify(toolsPageSchema).replace(/</g, "\\u003c"),
-  }}
-/>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(toolsPageSchema).replace(/</g, "\\u003c"),
+        }}
+      />
 
       {/* Hero */}
       <section className="relative overflow-hidden bg-deep-teal pb-14 pt-9 text-center sm:pb-16 sm:pt-11 lg:pb-20 lg:pt-12">

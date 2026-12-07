@@ -188,7 +188,7 @@ export default function PilgrimagePath() {
             description always sit inside it.
            ======================================================= */}
 
-        <div className="relative mx-auto max-w-2xl pb-6 text-center sm:pb-8">
+       <div className="relative mx-auto max-w-3xl pb-6 text-center sm:pb-8">
           {/* Top curved area */}
           <div
             aria-hidden="true"
@@ -207,9 +207,9 @@ export default function PilgrimagePath() {
               lg:text-[40px]
             "
           >
-            <span className="text-gold-light">Your Hajj &amp; Umrah,</span>{" "}
+            <span className="text-gold-light">Your Hajj &amp; Umrah Journey,</span>{" "}
             <span className="relative inline-block whitespace-nowrap text-emerald">
-              Step by Step Guide
+              Step by Step
               {/* Gold hand-drawn underline */}
               <svg
                 aria-hidden="true"
@@ -237,10 +237,12 @@ export default function PilgrimagePath() {
             </span>
           </h2>
 
-          <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-muted-teal">
-            Not sure what to do first? We’ll walk you through the preparations,
-            rituals and travel details so you know what to expect at every
-            stage.
+          <p className="mx-auto mt-4 max-w-3xl text-[15px] leading-relaxed text-muted-teal">
+            Preparing for Hajj or Umrah can feel like a lot, especially if it
+            is your first time. There are rituals to learn, travel plans to
+            arrange and important things to remember. Our Hajj and Umrah guides
+            bring the key information together helping you understand what to do
+            and what to expect at each stage.
           </p>
         </div>
 

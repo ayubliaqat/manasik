@@ -121,7 +121,7 @@ export default function WhoIsItFor() {
           {/* Content (first on mobile, second on lg) */}
           <div className="order-1 flex w-full max-w-xl flex-col lg:order-2 lg:ml-auto lg:h-full lg:justify-center">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-gold-light">
-              Why Choose Manasik
+              Why Choose Islam Religion
             </p>
 
             <h2
@@ -166,8 +166,8 @@ export default function WhoIsItFor() {
             </h2>
 
             <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-muted-teal">
-              Preparing for Hajj or Umrah? Looking for a dua or a helpful
-              Islamic tool? Manasik brings practical guides, religious
+              Preparing for Hajj or Umrah? Looking for duas or a helpful
+              Islamic tools? Manasik brings practical guides, religious
               resources and free tools together to help you find what you need
               with ease.
             </p>
