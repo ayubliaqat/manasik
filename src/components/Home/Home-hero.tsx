@@ -355,18 +355,18 @@ export default function Hero() {
 
               {/* Description */}
               <p
-                className="hero-from-right mx-auto max-w-[510px] text-[14px]
+                className="hero-from-right mx-auto max-w-[580px] text-[14px]
 leading-6 text-white/90
 sm:text-[15px] sm:leading-6 lg:mx-0"
                 style={{ animationDelay: "0.45s" }}
               >
                 Preparing for Hajj or Umrah? Looking for a Dua or a useful
                 Islamic tools? Islam Religion brings helpful resources together
-                in one place. Explore step-by-step Hajj and Umrah guides, free{" "}
+                in one place. Explore step-by-step Hajj and Umrah guides,{" "}
                 <span className="font-medium text-white underline decoration-gold-light decoration-2 underline-offset-4">
-                  Islamic tools
+                  free Islamic tools
                 </span>
-                , Ziyaaraat guides and travel tips to help you prepare, learn
+                , Ziyaraat guides and travel tips to help you prepare, learn
                 and feel more confident about your journey.
               </p>
 
