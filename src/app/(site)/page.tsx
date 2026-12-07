@@ -20,10 +20,10 @@ const SITE_URL = "https://islam-religion.com";
 const SITE_NAME = "Islam Religion";
 const TITLE = "Islam Religion | Hajj, Umrah Guides & Free Islamic Tools";
 const DESCRIPTION =
-  "Explore Hajj and Umrah guides, free Islamic tools, authentic Duas, Ziyaaraat guides and helpful Islamic resources for your journey.";
+  "Explore Hajj and Umrah guides, free Islamic tools, authentic Duas, Ziyaraat guides and helpful Islamic resources for your journey.";
 
-// TODO: replace with the real path of your logo in /public (square or wide PNG/SVG, at least 112px)
-const LOGO_URL = `${SITE_URL}/logo.png`;
+// No logo yet, so the favicon is used. Replace with /logo.png once you have one.
+const LOGO_URL = `${SITE_URL}/favicon.ico`;
 
 export const metadata: Metadata = {
   // "absolute" stops the layout's title template from adding the site name twice
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     "Hajj guide",
     "Umrah guide",
     "Islamic Duas",
-    "Ziyaaraat guides",
+    "Ziyaraat guides",
   ],
   alternates: { canonical: "/" },
   openGraph: {
@@ -45,10 +45,12 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
     url: "/",
-    locale: "en_US",
+    locale: "en_GB",
   },
   twitter: {
-    card: "summary_large_image",
+    // "summary" because there is no share image yet; switch back to
+    // "summary_large_image" when you add one
+    card: "summary",
     title: TITLE,
     description: DESCRIPTION,
   },

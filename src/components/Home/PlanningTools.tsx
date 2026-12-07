@@ -234,7 +234,7 @@ const tools: Tool[] = [
     title: "Zakat Calculator",
     description:
       "Use the Zakat Calculator to find out the Zakat you owe on savings, gold and silver.",
-    cta: "Calculate Zakat",
+    cta: "Zakat Calculator",
     href: "/islamic-tools/zakat-calculator",
     icon: CoinsIcon,
     accent: "gold",
