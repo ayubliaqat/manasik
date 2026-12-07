@@ -16,7 +16,7 @@ export const revalidate = 300
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "")
 
 // Table colors: same as the editor and the admin preview.
-const TABLE_HEADER_BG = "#063f3a" // deep-teal
+const TABLE_HEADER_BG = "#087f5b" // emerald
 const TABLE_ROW_ODD = "#ffffff"
 const TABLE_ROW_EVEN = "#e6f2ef" // emerald (#087f5b) at ~10% on white
 const TABLE_TEXT = "#172b2a" // charcoal

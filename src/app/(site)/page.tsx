@@ -69,11 +69,9 @@ const structuredData = {
       url: SITE_URL,
       logo: {
         "@type": "ImageObject",
-        url: LOGO_URL,
+        url: `${SITE_URL}/favicon.ico`,
       },
       description: DESCRIPTION,
-      // Add your real social profile links here, for example:
-      // sameAs: ["https://www.facebook.com/yourpage", "https://www.youtube.com/@yourchannel"],
     },
     {
       "@type": "WebSite",
@@ -81,7 +79,7 @@ const structuredData = {
       url: SITE_URL,
       name: SITE_NAME,
       description: DESCRIPTION,
-      inLanguage: "en",
+      inLanguage: "en-GB",
       publisher: { "@id": `${SITE_URL}/#organization` },
     },
     {
@@ -90,7 +88,7 @@ const structuredData = {
       url: SITE_URL,
       name: TITLE,
       description: DESCRIPTION,
-      inLanguage: "en",
+      inLanguage: "en-GB",
       isPartOf: { "@id": `${SITE_URL}/#website` },
       about: { "@id": `${SITE_URL}/#organization` },
     },

@@ -346,9 +346,17 @@ export function TiptapEditor({
     immediatelyRender: false,
 
     extensions: [
-      StarterKit,
+      // StarterKit (Tiptap v3) already bundles its own Link and Underline.
+      // The bundled Link opens links on click, so it is turned off here and
+      // only the configured LinkExt below is used.
+      StarterKit.configure({
+        link: false,
+        underline: false,
+      }),
 
       LinkExt.configure({
+        // Never open a link when it is clicked inside the editor.
+        // The popup handles it instead.
         openOnClick: false,
         // No forced target/rel. Each link gets its own values
         // from the link popup (this window / new window, follow / nofollow).
@@ -371,8 +379,8 @@ export function TiptapEditor({
        * Header row  : deep teal with white text
        * Body rows   : white, emerald tint, white, emerald tint...
        * (The header is row 1, so the first data row is row 2 = white.)
-       * These classes are saved in the post HTML, so the public page
-       * and the preview page show the same colors.
+       * The first row must be real header cells (<th>). For older tables,
+       * click in the first row and use "Toggle header row" in the table menu.
        */
       Table.configure({
         resizable: true,
@@ -425,7 +433,9 @@ export function TiptapEditor({
           "prose prose-sm max-w-none focus:outline-none min-h-[360px] text-charcoal prose-headings:text-charcoal prose-a:text-emerald " +
           // table wrapper scrolls sideways instead of breaking the layout
           "[&_.tableWrapper]:my-3 [&_.tableWrapper]:overflow-x-auto [&_.tableWrapper]:rounded-xl [&_.tableWrapper]:border [&_.tableWrapper]:border-deep-teal/20 [&_.tableWrapper]:bg-white " +
-          "[&_table]:!my-0 [&_table]:!w-full [&_table]:!border-collapse",
+          "[&_table]:!my-0 [&_table]:!w-full [&_table]:!border-collapse " +
+          // header cells stay deep teal even if saved classes are missing
+          "[&_th]:!bg-deep-teal [&_th]:!px-4 [&_th]:!py-3 [&_th]:!text-left [&_th]:!font-semibold [&_th]:!text-white [&_th]:!border-0 [&_th_p]:!m-0 [&_th_p]:!text-white",
       },
     },
 
@@ -827,6 +837,15 @@ export function TiptapEditor({
               </TableMenuItem>
 
               <TableMenuItem
+                onClick={() => {
+                  tiptapEditor.chain().focus().toggleHeaderRow().run()
+                  setTableMenuOpen(false)
+                }}
+              >
+                Toggle header row
+              </TableMenuItem>
+
+              <TableMenuItem
                 onClick={() => tiptapEditor.chain().focus().addRowAfter().run()}
               >
                 Add row
@@ -898,6 +917,9 @@ export function TiptapEditor({
           const clickedLink = (e.target as HTMLElement).closest("a")
 
           if (clickedLink) {
+            // Never let the browser follow the link from inside the editor.
+            e.preventDefault()
+
             requestAnimationFrame(() => {
               if (tiptapEditor.isActive("link")) {
                 openLinkPopup()
