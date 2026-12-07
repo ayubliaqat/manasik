@@ -3,17 +3,40 @@ import Header from "@/components/Layout/Header";
 import Footer from "@/components/Layout/Footer";
 import { AnnouncementBar } from "@/components/Layout/AnnouncementBar";
 
-// Updated custom domain URL
 const SITE_URL = "https://islam-religion.com";
+const SITE_NAME = "Islam Religion";
+const TITLE = "Islam Religion | Hajj, Umrah Guides & Free Islamic Tools";
+const DESCRIPTION =
+  "Explore Hajj and Umrah guides, free Islamic tools, authentic Duas, Ziyaraat guides and helpful Islamic resources for your journey.";
 
-// Next.js Metadata for SEO, Page Title, and Favicons
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Islam Religion",
-    template: "%s | Islam Religion",
+    default: TITLE,
+    template: `%s | ${SITE_NAME}`,
   },
-  description: "Learn about Islam, faith, guidance, and teachings.",
+  description: DESCRIPTION,
+  keywords: [
+    "Hajj and Umrah guides",
+    "Islam Religion",
+    "free Islamic tools",
+    "Hajj guide",
+    "Umrah guide",
+    "Islamic Duas",
+    "Ziyaraat guides",
+  ],
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    title: TITLE,
+    description: DESCRIPTION,
+    locale: "en_GB",
+  },
+  twitter: {
+    card: "summary",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -29,20 +52,6 @@ export const metadata: Metadata = {
     ],
   },
 };
-const siteJsonLd = [
-  {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "Islam Religion",
-    url: SITE_URL,
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "Islam Religion",
-    url: SITE_URL,
-  },
-];
 
 export default function SiteLayout({
   children,
@@ -51,14 +60,6 @@ export default function SiteLayout({
 }>) {
   return (
     <>
-      {/* Site-wide JSON-LD (public pages only) */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(siteJsonLd).replace(/\u003c/g, "\\u003c"),
-        }}
-      />
-
       <AnnouncementBar />
       <Header />
 
