@@ -206,7 +206,7 @@ const tools: Tool[] = [
   {
     title: "Hajj Checklist",
     description:
-      "Getting ready for Hajj? There is quite a lot to remember before you leave. Our Hajj Checklist helps you keep track of important documents, travel arrangements, Ihram essentials and other things you need to prepare.",
+      "Use the Hajj Checklist to keep your documents, travel plans and Ihram items in one place.",
     cta: "Open Hajj Checklist",
     href: "/islamic-tools/hajj-packing-checklist",
     icon: ClipboardIcon,
@@ -215,7 +215,7 @@ const tools: Tool[] = [
   {
     title: "Umrah Packing List",
     description:
-      "Wondering what to pack for Umrah? Our Umrah Packing List helps you organise your travel essentials from Ihram clothing and personal items to important documents. It includes useful packing reminders for men, women and families.",
+      "Check the Umrah Packing List to see what to bring, from Ihram clothing to important documents.",
     cta: "Open Umrah Packing List",
     href: "/islamic-tools/umrah-packing-checklist",
     icon: SuitcaseIcon,
@@ -224,7 +224,7 @@ const tools: Tool[] = [
   {
     title: "Hajj Cost Estimator",
     description:
-      "Planning your Hajj budget? Use our Hajj Cost Estimator to get an idea of your expected expenses. Add your available details to estimate costs such as flights and accommodation, transport and daily spending.",
+      "Try the Hajj Cost Estimator for a rough idea of flights, hotels, transport and daily spending.",
     cta: "Estimate Hajj Cost",
     href: "/islamic-tools/hajj-umrah-cost-estimator",
     icon: CalculatorIcon,
@@ -233,14 +233,13 @@ const tools: Tool[] = [
   {
     title: "Zakat Calculator",
     description:
-      "Not sure how much Zakat you need to pay? Our Zakat Calculator helps you estimate the amount due on eligible savings, gold, silver and other supported assets.",
+      "Use the Zakat Calculator to find out the Zakat you owe on savings, gold and silver.",
     cta: "Calculate Zakat",
     href: "/islamic-tools/zakat-calculator",
     icon: CoinsIcon,
     accent: "gold",
   },
 ];
-
 const ACCENT_STYLES: Record<
   Accent,
   {
@@ -518,7 +517,7 @@ export default function PlanningTools() {
       {/* Explore all tools button */}
       <div className="mt-7 flex justify-center sm:mt-8">
         <Link
-          href="/tools"
+          href="/islamic-tools"
           className="
             group inline-flex items-center justify-center gap-2
             rounded-full border border-emerald/30
