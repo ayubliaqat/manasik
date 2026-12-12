@@ -2,8 +2,8 @@
 import Image from "next/image"
 import { redirect } from "next/navigation"
 import { db } from "@/db"
-import { posts, categories, users } from "@/db/schema"
-import { desc, eq } from "drizzle-orm"
+import { posts, categories, users, postCategories } from "@/db/schema"
+import { asc, desc, eq, inArray } from "drizzle-orm"
 import { Plus, FileText, Star } from "lucide-react"
 import { auth } from "@/auth"
 import { can, canEditPost, canDeletePost } from "@/lib//supabase/permissions"
@@ -57,6 +57,45 @@ export default async function AdminPostsPage() {
     .orderBy(desc(posts.createdAt))
     .limit(100)
 
+  // All categories per post (primary first), for the Category column.
+  const categoryLinks =
+    allPosts.length > 0
+      ? await db
+          .select({
+            postId: postCategories.postId,
+            name: categories.name,
+          })
+          .from(postCategories)
+          .innerJoin(categories, eq(postCategories.categoryId, categories.id))
+          .where(
+            inArray(
+              postCategories.postId,
+              allPosts.map((p) => p.id)
+            )
+          )
+          .orderBy(asc(categories.name))
+      : []
+
+  const namesByPost = new Map<string, string[]>()
+
+  for (const link of categoryLinks) {
+    const list = namesByPost.get(link.postId) ?? []
+    list.push(link.name)
+    namesByPost.set(link.postId, list)
+  }
+
+  function getCategoryLabel(postId: string, primary: string | null): string {
+    const names = [...(namesByPost.get(postId) ?? [])]
+
+    if (primary) {
+      const index = names.indexOf(primary)
+      if (index > -1) names.splice(index, 1)
+      names.unshift(primary)
+    }
+
+    return names.length > 0 ? names.join(", ") : "—"
+  }
+
   return (
     <div className="relative">
       <div className="pointer-events-none absolute -top-10 -left-10 h-56 w-56 rounded-full bg-emerald/5 blur-3xl" />
@@ -108,7 +147,7 @@ export default async function AdminPostsPage() {
                       </th>
                     )}
                     <th className="hidden sm:table-cell text-left text-xs font-medium text-muted-teal px-3 py-2">
-                      Category
+                      Categories
                     </th>
                     <th className="text-left text-xs font-medium text-muted-teal px-3 py-2">Status</th>
                     <th className="hidden sm:table-cell text-left text-xs font-medium text-muted-teal px-3 py-2">
@@ -119,96 +158,108 @@ export default async function AdminPostsPage() {
                 </thead>
 
                 <tbody>
-                  {allPosts.map((post) => (
-                    <tr
-                      key={post.id}
-                      className="border-b border-soft-beige/70 last:border-0 hover:bg-soft-beige/20 transition-colors"
-                    >
-                      <td className="pl-4 pr-3 py-1.5">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <div className="relative h-7 w-7 rounded-md bg-soft-beige/50 overflow-hidden shrink-0 flex items-center justify-center">
-                            {post.featuredImage ? (
-                              <Image
-                                src={post.featuredImage}
-                                alt=""
-                                fill
-                                sizes="28px"
-                                className="object-cover"
-                              />
-                            ) : (
-                              <FileText className="h-3 w-3 text-muted-teal" aria-hidden="true" />
-                            )}
-                          </div>
+                  {allPosts.map((post) => {
+                    const categoryLabel = getCategoryLabel(
+                      post.id,
+                      post.categoryName
+                    )
 
-                          <div className="flex items-center gap-1 min-w-0">
-                            <span
-                              title={post.title}
-                              className="block truncate max-w-[120px] min-[400px]:max-w-[150px] sm:max-w-[170px] lg:max-w-[220px] font-medium text-charcoal"
-                            >
-                              {post.title}
-                            </span>
-                            {post.isFeatured && (
-                              <Star
-                                className="h-3 w-3 shrink-0 fill-gold text-gold"
-                                aria-label="Featured post"
-                              />
-                            )}
-                          </div>
-                        </div>
-                      </td>
+                    return (
+                      <tr
+                        key={post.id}
+                        className="border-b border-soft-beige/70 last:border-0 hover:bg-soft-beige/20 transition-colors"
+                      >
+                        <td className="pl-4 pr-3 py-1.5">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <div className="relative h-7 w-7 rounded-md bg-soft-beige/50 overflow-hidden shrink-0 flex items-center justify-center">
+                              {post.featuredImage ? (
+                                <Image
+                                  src={post.featuredImage}
+                                  alt=""
+                                  fill
+                                  sizes="28px"
+                                  className="object-cover"
+                                />
+                              ) : (
+                                <FileText className="h-3 w-3 text-muted-teal" aria-hidden="true" />
+                              )}
+                            </div>
 
-                      {seeAll && (
-                        <td className="hidden md:table-cell px-3 py-1.5 text-muted-teal whitespace-nowrap">
-                          {post.authorName ?? "—"}
+                            <div className="flex items-center gap-1 min-w-0">
+                              <span
+                                title={post.title}
+                                className="block truncate max-w-[120px] min-[400px]:max-w-[150px] sm:max-w-[170px] lg:max-w-[220px] font-medium text-charcoal"
+                              >
+                                {post.title}
+                              </span>
+                              {post.isFeatured && (
+                                <Star
+                                  className="h-3 w-3 shrink-0 fill-gold text-gold"
+                                  aria-label="Featured post"
+                                />
+                              )}
+                            </div>
+                          </div>
                         </td>
-                      )}
 
-                      <td className="hidden sm:table-cell px-3 py-1.5 text-muted-teal whitespace-nowrap">
-                        {post.categoryName ?? "—"}
-                      </td>
-
-                      <td className="px-3 py-1.5 whitespace-nowrap">
-                        <span
-                          className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium capitalize ${
-                            post.status === "published"
-                              ? "bg-emerald/10 text-emerald"
-                              : post.status === "scheduled"
-                                ? "bg-gold/15 text-gold"
-                                : "bg-muted-teal/10 text-muted-teal"
-                          }`}
-                        >
-                          {post.status}
-                        </span>
-                      </td>
-
-                      <td className="hidden sm:table-cell px-3 py-1.5 text-xs text-muted-teal whitespace-nowrap">
-                        {(post.publishedAt ?? post.createdAt) ? (
-                          <time
-                            dateTime={new Date(post.publishedAt ?? post.createdAt!).toISOString()}
-                          >
-                            {new Date(post.publishedAt ?? post.createdAt!).toLocaleDateString("en-US", {
-                              month: "short",
-                              day: "numeric",
-                              year: "numeric",
-                            })}
-                          </time>
-                        ) : (
-                          "—"
+                        {seeAll && (
+                          <td className="hidden md:table-cell px-3 py-1.5 text-muted-teal whitespace-nowrap">
+                            {post.authorName ?? "—"}
+                          </td>
                         )}
-                      </td>
 
-                      <td className="pl-3 pr-4 py-1.5 whitespace-nowrap">
-                        <div className="flex justify-end">
-                          <PostRowActions
-                            postId={post.id}
-                            slug={post.slug}
-                            canEdit={canEditPost(caller.role, caller.id, post)}
-                            canDelete={canDeletePost(caller.role, caller.id, post)}
-                          />
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
+                        <td className="hidden sm:table-cell px-3 py-1.5 text-muted-teal">
+                          <span
+                            title={categoryLabel}
+                            className="block truncate max-w-[160px] lg:max-w-[240px]"
+                          >
+                            {categoryLabel}
+                          </span>
+                        </td>
+
+                        <td className="px-3 py-1.5 whitespace-nowrap">
+                          <span
+                            className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium capitalize ${
+                              post.status === "published"
+                                ? "bg-emerald/10 text-emerald"
+                                : post.status === "scheduled"
+                                  ? "bg-gold/15 text-gold"
+                                  : "bg-muted-teal/10 text-muted-teal"
+                            }`}
+                          >
+                            {post.status}
+                          </span>
+                        </td>
+
+                        <td className="hidden sm:table-cell px-3 py-1.5 text-xs text-muted-teal whitespace-nowrap">
+                          {(post.publishedAt ?? post.createdAt) ? (
+                            <time
+                              dateTime={new Date(post.publishedAt ?? post.createdAt!).toISOString()}
+                            >
+                              {new Date(post.publishedAt ?? post.createdAt!).toLocaleDateString("en-US", {
+                                month: "short",
+                                day: "numeric",
+                                year: "numeric",
+                              })}
+                            </time>
+                          ) : (
+                            "—"
+                          )}
+                        </td>
+
+                        <td className="pl-3 pr-4 py-1.5 whitespace-nowrap">
+                          <div className="flex justify-end">
+                            <PostRowActions
+                              postId={post.id}
+                              slug={post.slug}
+                              canEdit={canEditPost(caller.role, caller.id, post)}
+                              canDelete={canDeletePost(caller.role, caller.id, post)}
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  })}
                 </tbody>
               </table>
             </div>

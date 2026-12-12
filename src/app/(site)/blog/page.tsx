@@ -1,7 +1,7 @@
 ﻿import Link from "next/link";
 import { db } from "@/db";
-import { posts, categories } from "@/db/schema";
-import { eq, desc, asc } from "drizzle-orm";
+import { posts, categories, postCategories } from "@/db/schema";
+import { eq, desc, asc, inArray } from "drizzle-orm";
 import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import BlogList from "./blog-list";
@@ -81,7 +81,9 @@ const blogSchema = {
 export const revalidate = 300;
 
 async function getPublishedPosts() {
-  return db
+  // Primary category stays in categoryName / categorySlug (unchanged),
+  // and every selected category is added as categoryNames / categorySlugs.
+  const rows = await db
     .select({
       id: posts.id,
       title: posts.title,
@@ -95,6 +97,51 @@ async function getPublishedPosts() {
     .leftJoin(categories, eq(posts.categoryId, categories.id))
     .where(eq(posts.status, "published"))
     .orderBy(desc(posts.publishedAt));
+
+  if (rows.length === 0) {
+    return [];
+  }
+
+  const links = await db
+    .select({
+      postId: postCategories.postId,
+      name: categories.name,
+      slug: categories.slug,
+    })
+    .from(postCategories)
+    .innerJoin(categories, eq(postCategories.categoryId, categories.id))
+    .where(
+      inArray(
+        postCategories.postId,
+        rows.map((row) => row.id)
+      )
+    )
+    .orderBy(asc(categories.name));
+
+  const byPost = new Map<string, { names: string[]; slugs: string[] }>();
+
+  for (const link of links) {
+    const entry = byPost.get(link.postId) ?? { names: [], slugs: [] };
+    entry.names.push(link.name);
+    entry.slugs.push(link.slug);
+    byPost.set(link.postId, entry);
+  }
+
+  return rows.map((row) => {
+    const entry = byPost.get(row.id) ?? { names: [], slugs: [] };
+
+    // Old posts may only have the primary category, so make sure it is included.
+    if (row.categorySlug && !entry.slugs.includes(row.categorySlug)) {
+      entry.slugs.unshift(row.categorySlug);
+      entry.names.unshift(row.categoryName ?? row.categorySlug);
+    }
+
+    return {
+      ...row,
+      categoryNames: entry.names,
+      categorySlugs: entry.slugs,
+    };
+  });
 }
 
 async function getCategories() {

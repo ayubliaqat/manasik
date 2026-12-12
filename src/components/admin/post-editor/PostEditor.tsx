@@ -28,7 +28,10 @@ export type PostFormData = {
   featuredImage: string;
   isFeatured: boolean;
   status: PostStatus;
+  // Primary category (breadcrumbs / canonical). Always one of categoryIds.
   categoryId: string;
+  // All selected categories, including the primary one
+  categoryIds: string[];
   // Tags typed by the user for this post (names, not ids)
   tags: string[];
 
@@ -78,6 +81,7 @@ const emptyPost: PostFormData = {
   isFeatured: false,
   status: "draft",
   categoryId: "",
+  categoryIds: [],
   tags: [],
 
   scheduledAt: "",
@@ -129,6 +133,24 @@ function toLocalInputValue(iso: string | undefined): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
+// Always returns a clean list that includes the primary category (if any)
+function resolveCategories(
+  categoryId: string | undefined,
+  categoryIds: string[] | undefined,
+): { categoryId: string; categoryIds: string[] } {
+  const ids = Array.from(new Set(categoryIds ?? []));
+
+  // Old posts only have a single categoryId, so fold it into the list.
+  if (categoryId && !ids.includes(categoryId)) {
+    ids.unshift(categoryId);
+  }
+
+  const primary =
+    categoryId && ids.includes(categoryId) ? categoryId : (ids[0] ?? "");
+
+  return { categoryId: primary, categoryIds: ids };
+}
+
 export function PostEditor({
   postId,
   initialData,
@@ -149,6 +171,8 @@ export function PostEditor({
   const [data, setData] = useState<PostFormData>({
     ...emptyPost,
     ...initialData,
+    // Primary + all categories, even if the edit page passes only categoryId.
+    ...resolveCategories(initialData?.categoryId, initialData?.categoryIds),
     // Always an array, even if the edit page passes nothing for tags.
     tags: initialData?.tags ?? [],
     // Saved ISO date -> local picker value.
@@ -184,10 +208,13 @@ export function PostEditor({
       return;
     }
 
+    const resolved = resolveCategories(data.categoryId, data.categoryIds);
+
     const payload = {
       ...data,
       status,
-      categoryId: data.categoryId || null,
+      categoryId: resolved.categoryId || null,
+      categoryIds: resolved.categoryIds,
       // Sent as an exact moment (ISO), so the server needs no timezone guessing.
       scheduledAt:
         status === "scheduled" && scheduledDate
@@ -221,6 +248,9 @@ export function PostEditor({
   // Preview uses the live editor fields. Nothing is saved to the database.
   function handlePreview() {
     const category = categories.find((c) => c.id === data.categoryId);
+    const categoryNames = data.categoryIds
+      .map((id) => categories.find((c) => c.id === id)?.name)
+      .filter((name): name is string => !!name);
 
     try {
       localStorage.setItem(
@@ -228,6 +258,7 @@ export function PostEditor({
         JSON.stringify({
           ...data,
           categoryName: category?.name ?? "",
+          categoryNames,
           postId: postId ?? null,
           previewedAt: new Date().toISOString(),
         }),

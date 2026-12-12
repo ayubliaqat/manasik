@@ -1,8 +1,8 @@
 ﻿"use server"
 
 import { db } from "@/db"
-import { categories, users } from "@/db/schema"
-import { eq } from "drizzle-orm"
+import { categories, posts, postCategories, users } from "@/db/schema"
+import { and, eq, ne } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { auth } from "@/auth"
@@ -100,6 +100,7 @@ export async function updateCategory(categoryId: string, formData: FormData) {
     .where(eq(categories.id, categoryId))
 
   revalidatePath("/admin/categories")
+  revalidatePath("/blog")
   redirect("/admin/categories")
 }
 
@@ -116,8 +117,40 @@ export async function deleteCategory(categoryId: string) {
     throw new Error("Category not found")
   }
 
-  await db.delete(categories).where(eq(categories.id, categoryId))
+  await db.transaction(async (tx) => {
+    // Posts that used this category as their primary one would end up with
+    // no primary category. Give them another of their categories instead.
+    const affected = await tx
+      .select({ id: posts.id })
+      .from(posts)
+      .where(eq(posts.categoryId, categoryId))
+
+    for (const post of affected) {
+      const [next] = await tx
+        .select({ categoryId: postCategories.categoryId })
+        .from(postCategories)
+        .where(
+          and(
+            eq(postCategories.postId, post.id),
+            ne(postCategories.categoryId, categoryId)
+          )
+        )
+        .limit(1)
+
+      if (next) {
+        await tx
+          .update(posts)
+          .set({ categoryId: next.categoryId })
+          .where(eq(posts.id, post.id))
+      }
+    }
+
+    // post_categories rows for this category are removed automatically (cascade).
+    await tx.delete(categories).where(eq(categories.id, categoryId))
+  })
+
   revalidatePath("/admin/categories")
+  revalidatePath("/blog")
 }
 
 export async function getCategoryById(categoryId: string) {

@@ -7,6 +7,7 @@ const footerLinks = {
     { label: "Duas Insights", href: "/duas" },
     { label: "Ziyaraat Guide", href: "/ziyaraat-guide" },
     { label: "Islamic Travel Tips", href: "/travel-tips" },
+    { label: "Blogs", href: "/blog" },
   ],
   tools: [
     { label: "99 Names of Allah", href: "/islamic-tools/99-names-of-allah" },

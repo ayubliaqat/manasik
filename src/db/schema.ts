@@ -106,6 +106,8 @@ export const posts = pgTable(
     featuredImage: text("featured_image"),
     isFeatured: boolean("is_featured").default(false).notNull(),
     status: text("status").default("draft").notNull(),
+    // Primary category (used for breadcrumbs / canonical). All categories
+    // live in post_categories below.
     categoryId: uuid("category_id").references(() => categories.id, {
       onDelete: "set null",
     }),
@@ -148,6 +150,22 @@ export const posts = pgTable(
     index("posts_category_id_idx").on(table.categoryId),
     index("posts_author_id_idx").on(table.authorId),
     index("posts_is_featured_idx").on(table.isFeatured),
+  ]
+)
+
+export const postCategories = pgTable(
+  "post_categories",
+  {
+    postId: uuid("post_id")
+      .notNull()
+      .references(() => posts.id, { onDelete: "cascade" }),
+    categoryId: uuid("category_id")
+      .notNull()
+      .references(() => categories.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.postId, t.categoryId] }),
+    index("post_categories_category_id_idx").on(t.categoryId),
   ]
 )
 

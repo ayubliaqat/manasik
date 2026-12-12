@@ -1,7 +1,14 @@
 ﻿"use server"
 
 import { db } from "@/db"
-import { posts, postTags, postSlugHistory, tags, users } from "@/db/schema"
+import {
+  posts,
+  postTags,
+  postCategories,
+  postSlugHistory,
+  tags,
+  users,
+} from "@/db/schema"
 import { eq, inArray } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
@@ -11,6 +18,7 @@ import { z } from "zod"
 
 const MAX_TAGS = 15
 const MAX_TAG_LENGTH = 40
+const MAX_CATEGORIES = 20
 
 function slugify(text: string) {
   return text
@@ -74,7 +82,15 @@ const postInputSchema = z.object({
   featuredImage: z.string().optional().default(""),
   isFeatured: z.boolean().default(false),
   status: z.enum(["draft", "published", "scheduled"]),
+
+  // Primary category (breadcrumbs / canonical)
   categoryId: z.string().uuid().nullable(),
+
+  // All selected categories (including the primary one)
+  categoryIds: z
+    .array(z.string().uuid())
+    .max(MAX_CATEGORIES, `You can select up to ${MAX_CATEGORIES} categories`)
+    .default([]),
 
   // Scheduling: an exact moment (ISO string) from the editor, turned into a Date
   scheduledAt: z
@@ -265,6 +281,26 @@ function resolveScheduledAt(
 }
 
 /**
+ * Builds a clean category list: no duplicates, and the primary category
+ * is always part of it. If no primary is set, the first one is used.
+ */
+function resolveCategoryIds(
+  categoryId: string | null,
+  categoryIds: string[]
+): { primary: string | null; ids: string[] } {
+  const ids = Array.from(new Set(categoryIds))
+
+  if (categoryId && !ids.includes(categoryId)) {
+    ids.unshift(categoryId)
+  }
+
+  const primary =
+    categoryId && ids.includes(categoryId) ? categoryId : (ids[0] ?? null)
+
+  return { primary, ids }
+}
+
+/**
  * Turns the typed tag names into tag ids. Tags that don't exist yet are
  * created, and existing ones are reused by slug.
  */
@@ -297,7 +333,7 @@ async function resolveTagIds(
 /**
  * Create a new blog post.
  *
- * The post and its tags are created inside one transaction.
+ * The post, its categories and its tags are created inside one transaction.
  * If anything fails, the entire operation is rolled back.
  */
 export async function createPost(rawData: PostInput) {
@@ -322,6 +358,11 @@ export async function createPost(rawData: PostInput) {
     throw new Error("Unable to generate a valid slug from the title.")
   }
 
+  const { primary: primaryCategoryId, ids: categoryIds } = resolveCategoryIds(
+    data.categoryId,
+    data.categoryIds
+  )
+
   // A scheduled post gets its publish date when it is due to go live.
   const publishedAt =
     status === "published" ? new Date() : status === "scheduled" ? scheduledAt : null
@@ -339,7 +380,7 @@ export async function createPost(rawData: PostInput) {
           isFeatured,
           status,
 
-          categoryId: data.categoryId || null,
+          categoryId: primaryCategoryId,
           authorId: caller.id,
 
           // FAQs
@@ -381,6 +422,15 @@ export async function createPost(rawData: PostInput) {
         throw new Error("Post could not be created.")
       }
 
+      if (categoryIds.length > 0) {
+        await tx.insert(postCategories).values(
+          categoryIds.map((categoryId) => ({
+            postId: newPost.id,
+            categoryId,
+          }))
+        )
+      }
+
       const tagIds = await resolveTagIds(tx, data.tags)
 
       if (tagIds.length > 0) {
@@ -409,7 +459,7 @@ export async function createPost(rawData: PostInput) {
       // Foreign-key violation
       if (error.code === "23503") {
         throw new Error(
-          "The selected category or author is no longer available. Please refresh the page and try again."
+          "A selected category or the author is no longer available. Please refresh the page and try again."
         )
       }
 
@@ -480,6 +530,11 @@ export async function updatePost(postId: string, rawData: PostInput) {
     throw new Error("Unable to generate a valid slug from the title.")
   }
 
+  const { primary: primaryCategoryId, ids: categoryIds } = resolveCategoryIds(
+    data.categoryId,
+    data.categoryIds
+  )
+
   const slugChanged = nextSlug !== existing.slug
 
   const now = new Date()
@@ -515,7 +570,7 @@ export async function updatePost(postId: string, rawData: PostInput) {
           isFeatured,
           status,
 
-          categoryId: data.categoryId || null,
+          categoryId: primaryCategoryId,
 
           // FAQs
           faqs: data.faqs,
@@ -561,6 +616,18 @@ export async function updatePost(postId: string, rawData: PostInput) {
         })
       }
 
+      // Replace this post's categories with the ones selected in the editor
+      await tx.delete(postCategories).where(eq(postCategories.postId, postId))
+
+      if (categoryIds.length > 0) {
+        await tx.insert(postCategories).values(
+          categoryIds.map((categoryId) => ({
+            postId,
+            categoryId,
+          }))
+        )
+      }
+
       // Replace this post's tags with the ones typed in the editor
       await tx.delete(postTags).where(eq(postTags.postId, postId))
 
@@ -590,7 +657,7 @@ export async function updatePost(postId: string, rawData: PostInput) {
 
       if (error.code === "23503") {
         throw new Error(
-          "The selected category is no longer available. Please refresh the page and try again."
+          "A selected category is no longer available. Please refresh the page and try again."
         )
       }
 
@@ -661,6 +728,7 @@ export async function deletePost(postId: string): Promise<{ error?: string }> {
 /**
  * Get a post by ID for editing.
  * Returns null if the post doesn't exist or the caller may not edit it.
+ * Includes categoryIds (all selected categories) for the editor.
  */
 export async function getPostById(postId: string) {
   const caller = await getCaller()
@@ -675,7 +743,19 @@ export async function getPostById(postId: string) {
     return null
   }
 
-  return post
+  const categoryRows = await db
+    .select({ categoryId: postCategories.categoryId })
+    .from(postCategories)
+    .where(eq(postCategories.postId, postId))
+
+  const categoryIds = categoryRows.map((row) => row.categoryId)
+
+  // Old posts may only have the primary category, so make sure it is included.
+  if (post.categoryId && !categoryIds.includes(post.categoryId)) {
+    categoryIds.unshift(post.categoryId)
+  }
+
+  return { ...post, categoryIds }
 }
 
 /**

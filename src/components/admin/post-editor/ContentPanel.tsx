@@ -1,7 +1,7 @@
 ﻿"use client"
 
 import { useState, type KeyboardEvent } from "react"
-import { X } from "lucide-react"
+import { X, Star } from "lucide-react"
 import { TiptapEditor } from "./TiptapEditor"
 import { ImageUploader } from "./ImageUploader"
 import type { PostFormData, Category } from "./PostEditor"
@@ -72,6 +72,29 @@ export function ContentPanel({
     }
   }
 
+  function toggleCategory(id: string) {
+    const selected = data.categoryIds.includes(id)
+
+    if (selected) {
+      const next = data.categoryIds.filter((c) => c !== id)
+      update("categoryIds", next)
+      if (data.categoryId === id) {
+        update("categoryId", next[0] ?? "")
+      }
+    } else {
+      const next = [...data.categoryIds, id]
+      update("categoryIds", next)
+      if (!data.categoryId) {
+        update("categoryId", id)
+      }
+    }
+  }
+
+  function makePrimary(id: string) {
+    if (!data.categoryIds.includes(id)) return
+    update("categoryId", id)
+  }
+
   const tagLimitReached = data.tags.length >= MAX_TAGS
 
   return (
@@ -128,24 +151,74 @@ export function ContentPanel({
         />
       </div>
 
-      {/* Category + Tags */}
+      {/* Categories + Tags */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="block text-xs font-medium text-charcoal mb-1.5">
-            Category
+            Categories
           </label>
-          <select
-            value={data.categoryId}
-            onChange={(e) => update("categoryId", e.target.value)}
-            className="w-full rounded-lg border border-soft-beige bg-warm-white px-3.5 py-2.5 text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-emerald focus:border-emerald transition"
-          >
-            <option value="">Select category</option>
-            {categories.map((cat) => (
-              <option key={cat.id} value={cat.id}>
-                {cat.name}
-              </option>
-            ))}
-          </select>
+          <div className="rounded-lg border border-soft-beige bg-warm-white p-2.5 min-h-[42px]">
+            {categories.length === 0 ? (
+              <p className="text-sm text-muted-teal px-1 py-1">
+                No categories yet
+              </p>
+            ) : (
+              <div className="flex flex-wrap gap-1.5">
+                {categories.map((cat) => {
+                  const selected = data.categoryIds.includes(cat.id)
+                  const isPrimary = data.categoryId === cat.id
+
+                  return (
+                    <span
+                      key={cat.id}
+                      className={`inline-flex items-center rounded-full text-xs font-medium border transition ${
+                        selected
+                          ? "bg-emerald/10 border-emerald text-emerald"
+                          : "bg-transparent border-soft-beige text-charcoal hover:border-emerald/60"
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => toggleCategory(cat.id)}
+                        aria-pressed={selected}
+                        className={`py-1 rounded-full ${
+                          selected ? "pl-2.5 pr-1" : "px-2.5"
+                        }`}
+                      >
+                        {cat.name}
+                      </button>
+                      {selected && (
+                        <button
+                          type="button"
+                          onClick={() => makePrimary(cat.id)}
+                          aria-label={
+                            isPrimary
+                              ? `${cat.name} is the primary category`
+                              : `Make ${cat.name} the primary category`
+                          }
+                          title={
+                            isPrimary ? "Primary category" : "Make primary"
+                          }
+                          className="p-1 mr-1 rounded-full hover:bg-emerald/20 transition"
+                        >
+                          <Star
+                            className={`h-3 w-3 ${
+                              isPrimary ? "fill-current" : ""
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                      )}
+                    </span>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+          <p className="mt-1.5 text-[11px] text-muted-teal">
+            Select one or more. The star marks the primary category (used for
+            breadcrumbs).
+          </p>
         </div>
 
         <div>

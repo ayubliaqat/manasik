@@ -4,9 +4,9 @@ import { notFound } from "next/navigation"
 import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
-import { and, desc, eq, ne } from "drizzle-orm"
+import { and, asc, desc, eq, inArray, ne, notInArray } from "drizzle-orm"
 import { db } from "@/db"
-import { posts, categories, users } from "@/db/schema"
+import { posts, categories, users, postCategories } from "@/db/schema"
 import { ChevronRight, ListOrdered } from "lucide-react"
 import PostFaqSection from "@/components/Blog/post-faq-section"
 
@@ -20,6 +20,8 @@ const TABLE_HEADER_BG = "#063f3a" // emerald
 const TABLE_ROW_ODD = "#ffffff"
 const TABLE_ROW_EVEN = "#e6f2ef" // emerald (#087f5b) at ~10% on white
 const TABLE_TEXT = "#172b2a" // charcoal
+
+const RELATED_LIMIT = 6
 
 // Pre-render every published post at build time.
 // New posts not yet built are rendered on first visit, then cached.
@@ -302,6 +304,7 @@ const getPost = cache(async (slug: string) => {
       customSchema: posts.customSchema,
       faqs: posts.faqs,
       publishedAt: posts.publishedAt,
+      categoryId: posts.categoryId,
       categoryName: categories.name,
       authorName: users.name,
     })
@@ -314,10 +317,86 @@ const getPost = cache(async (slug: string) => {
   return post
 })
 
-// Other published posts (newest first) for the related posts section.
-// Only the fields the cards need are selected.
-async function getOtherPosts(currentSlug: string) {
-  return db
+type PostCategory = { id: string; name: string }
+
+// All categories of a post, primary category first.
+async function getPostCategoryList(post: {
+  id: string
+  categoryId: string | null
+  categoryName: string | null
+}): Promise<PostCategory[]> {
+  const rows = await db
+    .select({ id: categories.id, name: categories.name })
+    .from(postCategories)
+    .innerJoin(categories, eq(postCategories.categoryId, categories.id))
+    .where(eq(postCategories.postId, post.id))
+    .orderBy(asc(categories.name))
+
+  const list: PostCategory[] = [...rows]
+
+  // Old posts may only have the primary category, so make sure it is included.
+  if (post.categoryId && !list.some((c) => c.id === post.categoryId)) {
+    list.push({
+      id: post.categoryId,
+      name: post.categoryName ?? "",
+    })
+  }
+
+  // Primary first, then the rest
+  list.sort((a, b) => {
+    if (a.id === post.categoryId) return -1
+    if (b.id === post.categoryId) return 1
+    return 0
+  })
+
+  return list.filter((c) => c.name)
+}
+
+// Related posts: published posts sharing at least one category come first
+// (newest first). If there are fewer than the limit, the rest is filled
+// with the newest other published posts.
+async function getOtherPosts(currentSlug: string, categoryIds: string[]) {
+  let related: {
+    id: string
+    title: string
+    slug: string
+    featuredImage: string | null
+  }[] = []
+
+  if (categoryIds.length > 0) {
+    const rows = await db
+      .selectDistinct({
+        id: posts.id,
+        title: posts.title,
+        slug: posts.slug,
+        featuredImage: posts.featuredImage,
+        publishedAt: posts.publishedAt,
+      })
+      .from(posts)
+      .innerJoin(postCategories, eq(postCategories.postId, posts.id))
+      .where(
+        and(
+          eq(posts.status, "published"),
+          ne(posts.slug, currentSlug),
+          inArray(postCategories.categoryId, categoryIds)
+        )
+      )
+      .orderBy(desc(posts.publishedAt))
+      .limit(RELATED_LIMIT)
+
+    related = rows.map(({ id, title, slug, featuredImage }) => ({
+      id,
+      title,
+      slug,
+      featuredImage,
+    }))
+  }
+
+  if (related.length >= RELATED_LIMIT) {
+    return related
+  }
+
+  const fillers = await db
     .select({
       id: posts.id,
       title: posts.title,
@@ -325,9 +404,22 @@ async function getOtherPosts(currentSlug: string) {
       featuredImage: posts.featuredImage,
     })
     .from(posts)
-    .where(and(eq(posts.status, "published"), ne(posts.slug, currentSlug)))
+    .where(
+      and(
+        eq(posts.status, "published"),
+        ne(posts.slug, currentSlug),
+        related.length > 0
+          ? notInArray(
+              posts.id,
+              related.map((p) => p.id)
+            )
+          : undefined
+      )
+    )
     .orderBy(desc(posts.publishedAt))
-    .limit(6)
+    .limit(RELATED_LIMIT - related.length)
+
+  return [...related, ...fillers]
 }
 
 export async function generateMetadata({
@@ -459,14 +551,19 @@ export default async function PostPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const [post, otherPosts] = await Promise.all([
-    getPost(slug),
-    getOtherPosts(slug),
-  ])
+  const post = await getPost(slug)
 
   if (!post || post.status !== "published") {
     notFound()
   }
+
+  const postCategoryList = await getPostCategoryList(post)
+  const otherPosts = await getOtherPosts(
+    slug,
+    postCategoryList.map((c) => c.id)
+  )
+
+  const categoryNames = postCategoryList.map((c) => c.name)
 
   const pageUrl = toAbsoluteUrl(post.canonicalUrl || `/blog/${post.slug}`)
   const imageUrl = post.featuredImage
@@ -490,7 +587,10 @@ export default async function PostPage({
     description: post.metaDescription || post.excerpt || undefined,
     keywords: post.focusKeyphrase || undefined,
     image: imageUrl,
-    articleSection: post.categoryName || undefined,
+    articleSection:
+      categoryNames.length > 1
+        ? categoryNames
+        : categoryNames[0] || post.categoryName || undefined,
     datePublished: post.publishedAt
       ? new Date(post.publishedAt).toISOString()
       : undefined,
@@ -578,6 +678,23 @@ export default async function PostPage({
               </>
             )}
           </div>
+
+          {/* All categories of this post (primary first) */}
+          {postCategoryList.length > 0 && (
+            <ul
+              aria-label="Categories"
+              className="mt-3 flex flex-wrap items-center justify-center gap-1.5"
+            >
+              {postCategoryList.map((cat) => (
+                <li
+                  key={cat.id}
+                  className="rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-semibold tracking-[0.12em] text-white/90"
+                >
+                  {cat.name.toUpperCase()}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         {/* Wavy bottom */}

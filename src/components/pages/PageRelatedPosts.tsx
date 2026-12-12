@@ -1,6 +1,6 @@
-import { and, desc, eq } from "drizzle-orm"
+import { and, desc, eq, exists, or } from "drizzle-orm"
 import { db } from "@/db"
-import { posts, categories } from "@/db/schema"
+import { posts, categories, postCategories } from "@/db/schema"
 import PageRelatedPostsList from "@/components/pages/PageRelatedPostsList"
 
 type PageRelatedPostsProps = {
@@ -15,21 +15,54 @@ type PageRelatedPostsProps = {
 }
 
 async function getCategoryPosts(categorySlug: string, limit: number) {
-  return db
+  const [category] = await db
+    .select({ id: categories.id, name: categories.name, slug: categories.slug })
+    .from(categories)
+    .where(eq(categories.slug, categorySlug))
+    .limit(1)
+
+  if (!category) {
+    return []
+  }
+
+  // A post appears if this category is its primary one OR it is linked
+  // in post_categories. Old posts with only categoryId still work.
+  const rows = await db
     .select({
       id: posts.id,
       title: posts.title,
       slug: posts.slug,
       excerpt: posts.excerpt,
       featuredImage: posts.featuredImage,
-      categoryName: categories.name,
-      categorySlug: categories.slug,
     })
     .from(posts)
-    .innerJoin(categories, eq(posts.categoryId, categories.id))
-    .where(and(eq(posts.status, "published"), eq(categories.slug, categorySlug)))
+    .where(
+      and(
+        eq(posts.status, "published"),
+        or(
+          eq(posts.categoryId, category.id),
+          exists(
+            db
+              .select({ one: postCategories.postId })
+              .from(postCategories)
+              .where(
+                and(
+                  eq(postCategories.postId, posts.id),
+                  eq(postCategories.categoryId, category.id)
+                )
+              )
+          )
+        )
+      )
+    )
     .orderBy(desc(posts.publishedAt))
     .limit(limit)
+
+  return rows.map((row) => ({
+    ...row,
+    categoryName: category.name,
+    categorySlug: category.slug,
+  }))
 }
 
 export default async function PageRelatedPosts({

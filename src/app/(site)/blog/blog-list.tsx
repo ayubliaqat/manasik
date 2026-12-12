@@ -12,6 +12,9 @@ type BlogPost = {
   featuredImage: string | null
   categoryName: string | null
   categorySlug: string | null
+  // All selected categories (primary included)
+  categoryNames?: string[]
+  categorySlugs?: string[]
 }
 
 type BlogCategory = {
@@ -32,8 +35,15 @@ export default function BlogList({
   const [active, setActive] = useState<string>("all")
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
 
+  // A post shows under every category it belongs to, not just the primary one.
   const filteredPosts =
-    active === "all" ? posts : posts.filter((p) => p.categorySlug === active)
+    active === "all"
+      ? posts
+      : posts.filter((p) =>
+          p.categorySlugs && p.categorySlugs.length > 0
+            ? p.categorySlugs.includes(active)
+            : p.categorySlug === active
+        )
 
   const visiblePosts = filteredPosts.slice(0, visibleCount)
   const hasMore = filteredPosts.length > visibleCount
@@ -84,10 +94,19 @@ export default function BlogList({
           </p>
         ) : (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-            {visiblePosts.map((post, index) => (
-              <article
-                key={post.id}
-                className="
+            {visiblePosts.map((post, index) => {
+              // On a category filter, show that category's name on the card.
+              // On "All", show the primary category as before.
+              const badgeName =
+                active !== "all"
+                  ? (categories.find((c) => c.slug === active)?.name ??
+                    post.categoryName)
+                  : post.categoryName
+
+              return (
+                <article
+                  key={post.id}
+                  className="
                   group relative flex h-full min-w-0 flex-col
                   rounded-2xl
                   border-[1.5px] border-deep-teal/60
@@ -98,77 +117,78 @@ export default function BlogList({
                   hover:border-emerald
                   hover:shadow-[inset_0_0_16px_rgba(6,63,58,0.26),0_5px_0_rgba(6,63,58,0.7),0_20px_38px_rgba(6,63,58,0.3)]
                 "
-              >
-                {/* Image */}
-                <Link
-                  href={`/blog/${post.slug}`}
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  className="relative block aspect-[16/10] overflow-hidden rounded-xl bg-soft-beige shadow-[0_2px_6px_rgba(6,63,58,0.15)]"
                 >
-                  {post.featuredImage ? (
-                    <Image
-                      src={post.featuredImage}
-                      alt=""
-                      fill
-                      sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                      quality={70}
-                      priority={index < 4}
-                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center text-xs text-muted-teal">
-                      No image
-                    </div>
-                  )}
+                  {/* Image */}
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    className="relative block aspect-[16/10] overflow-hidden rounded-xl bg-soft-beige shadow-[0_2px_6px_rgba(6,63,58,0.15)]"
+                  >
+                    {post.featuredImage ? (
+                      <Image
+                        src={post.featuredImage}
+                        alt=""
+                        fill
+                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                        quality={70}
+                        priority={index < 4}
+                        className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-xs text-muted-teal">
+                        No image
+                      </div>
+                    )}
 
-                  <div className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset ring-black/[0.06]" />
+                    <div className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset ring-black/[0.06]" />
 
-                  {post.categoryName && (
-                    <span className="absolute left-2.5 top-2.5 rounded-full bg-white/95 px-2.5 py-1 text-[9px] font-bold tracking-[0.16em] text-emerald shadow-sm backdrop-blur-sm">
-                      {post.categoryName.toUpperCase()}
-                    </span>
-                  )}
-                </Link>
+                    {badgeName && (
+                      <span className="absolute left-2.5 top-2.5 rounded-full bg-white/95 px-2.5 py-1 text-[9px] font-bold tracking-[0.16em] text-emerald shadow-sm backdrop-blur-sm">
+                        {badgeName.toUpperCase()}
+                      </span>
+                    )}
+                  </Link>
 
-                {/* Content */}
-                <div className="flex flex-1 flex-col pt-3">
-                  <h2
-                    className="
+                  {/* Content */}
+                  <div className="flex flex-1 flex-col pt-3">
+                    <h2
+                      className="
                       line-clamp-2 min-h-[2.7em]
                       font-heading text-[15px] font-semibold
                       leading-[1.35] text-charcoal
                       transition-colors duration-200
                       group-hover:text-emerald
                     "
-                  >
-                    <Link
-                      href={`/blog/${post.slug}`}
-                      className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald/50"
                     >
-                      {post.title}
-                    </Link>
-                  </h2>
+                      <Link
+                        href={`/blog/${post.slug}`}
+                        className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald/50"
+                      >
+                        {post.title}
+                      </Link>
+                    </h2>
 
-                  {post.excerpt && (
-                    <p className="mt-1.5 line-clamp-3 text-xs leading-[1.6] text-muted-teal">
-                      {post.excerpt}
-                    </p>
-                  )}
+                    {post.excerpt && (
+                      <p className="mt-1.5 line-clamp-3 text-xs leading-[1.6] text-muted-teal">
+                        {post.excerpt}
+                      </p>
+                    )}
 
-                  {/* Button: pinned to the card bottom */}
-                  <div className="mt-auto pt-4">
-                    <Link
-                      href={`/blog/${post.slug}`}
-                      aria-label={`Read more: ${post.title}`}
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-emerald/20 bg-emerald/5 px-3 py-2 text-xs font-semibold text-emerald transition-all duration-300 hover:border-emerald/40 hover:bg-emerald hover:text-white"
-                    >
-                      Read More
-                    </Link>
+                    {/* Button: pinned to the card bottom */}
+                    <div className="mt-auto pt-4">
+                      <Link
+                        href={`/blog/${post.slug}`}
+                        aria-label={`Read more: ${post.title}`}
+                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-emerald/20 bg-emerald/5 px-3 py-2 text-xs font-semibold text-emerald transition-all duration-300 hover:border-emerald/40 hover:bg-emerald hover:text-white"
+                      >
+                        Read More
+                      </Link>
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              )
+            })}
           </div>
         )}
 

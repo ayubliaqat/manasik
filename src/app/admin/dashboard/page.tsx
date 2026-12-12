@@ -1,5 +1,5 @@
 ﻿import { db } from "@/db"
-import { posts, users, categories, postTags } from "@/db/schema"
+import { posts, users, categories, postCategories } from "@/db/schema"
 import { sql, eq } from "drizzle-orm"
 import {
   FileText,
@@ -25,13 +25,15 @@ async function getDashboardData() {
     .select({ count: sql<number>`count(*)` })
     .from(users)
 
+  // Counts every post linked to a category, so a post with 3 categories
+  // is counted once in each of them.
   const categoryBreakdown = await db
     .select({
       name: categories.name,
-      count: sql<number>`count(${posts.id})`,
+      count: sql<number>`count(distinct ${postCategories.postId})`,
     })
     .from(categories)
-    .leftJoin(posts, eq(posts.categoryId, categories.id))
+    .leftJoin(postCategories, eq(postCategories.categoryId, categories.id))
     .groupBy(categories.id, categories.name)
     .orderBy(categories.name)
 

@@ -97,6 +97,7 @@ export default async function EditPostPage({
           isFeatured: post.isFeatured,
           status: post.status as PostStatus,
           categoryId: post.categoryId ?? "",
+          categoryIds: post.categoryIds,
           tags: existingPostTags.map((tag) => tag.name),
 
           // FAQs
