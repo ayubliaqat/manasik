@@ -1,82 +1,52 @@
 ﻿// app/blog/[slug]/page.tsx
-import { cache } from "react"
-import { notFound } from "next/navigation"
-import Image from "next/image"
-import Link from "next/link"
-import type { Metadata } from "next"
-import { and, asc, desc, eq, inArray, ne, notInArray } from "drizzle-orm"
-import { db } from "@/db"
-import { posts, categories, users, postCategories } from "@/db/schema"
-import { ChevronRight, ListOrdered } from "lucide-react"
-import PostFaqSection from "@/components/Blog/post-faq-section"
+import { cache } from "react";
+import { notFound } from "next/navigation";
+import Image from "next/image";
+import Link from "next/link";
+import type { Metadata } from "next";
+import { and, asc, desc, eq, inArray, ne, notInArray } from "drizzle-orm";
+import { db } from "@/db";
+import { posts, categories, users, postCategories } from "@/db/schema";
+import { ChevronRight, ListOrdered } from "lucide-react";
+import PostFaqSection from "@/components/Blog/post-faq-section";
 
 // Build post pages ahead of time and refresh them every 5 minutes.
-export const revalidate = 300
+export const revalidate = 300;
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "")
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "");
+const TABLE_HEADER_BG = "#063f3a";
+const TABLE_ROW_ODD = "#ffffff";
+const TABLE_ROW_EVEN = "#e6f2ef";
+const TABLE_TEXT = "#172b2a";
+const RELATED_LIMIT = 6;
 
-// Table colors: same as the editor and the admin preview.
-const TABLE_HEADER_BG = "#063f3a" // emerald
-const TABLE_ROW_ODD = "#ffffff"
-const TABLE_ROW_EVEN = "#e6f2ef" // emerald (#087f5b) at ~10% on white
-const TABLE_TEXT = "#172b2a" // charcoal
-
-const RELATED_LIMIT = 6
-
-// Pre-render every published post at build time.
-// New posts not yet built are rendered on first visit, then cached.
 export async function generateStaticParams() {
   const rows = await db
     .select({ slug: posts.slug })
     .from(posts)
-    .where(eq(posts.status, "published"))
-
-  return rows.map((row) => ({ slug: row.slug }))
+    .where(eq(posts.status, "published"));
+  return rows.map((row) => ({ slug: row.slug }));
 }
 
-/**
- * Turns a JSON-LD object into a string that is safe to put inside a
- * <script> tag. Escaping "<" stops a "</script>" in the data from
- * breaking out of the tag.
- */
 function toJsonLdString(value: unknown): string {
-  return JSON.stringify(value).replace(/</g, "\\u003c")
+  return JSON.stringify(value).replace(/</g, "\\u003c");
 }
 
-/**
- * Parses the custom schema saved in the dashboard.
- * Returns null if it is empty or invalid, so a bad value never breaks the page.
- */
 function parseCustomSchema(raw: string | null): object | null {
-  if (!raw) {
-    return null
-  }
-
+  if (!raw) return null;
   try {
-    const parsed: unknown = JSON.parse(raw)
-
-    if (typeof parsed !== "object" || parsed === null) {
-      return null
-    }
-
-    return parsed
+    const parsed: unknown = JSON.parse(raw);
+    return typeof parsed === "object" ? parsed : null;
   } catch {
-    return null
+    return null;
   }
 }
 
-// Makes a relative path absolute using the site URL. Absolute URLs are left alone.
 function toAbsoluteUrl(value: string): string {
-  if (/^https?:\/\//i.test(value)) {
-    return value
-  }
-
-  return `${SITE_URL}${value.startsWith("/") ? value : `/${value}`}`
+  if (/^https?:\/\//i.test(value)) return value;
+  return `${SITE_URL}${value.startsWith("/") ? value : `/${value}`}`;
 }
 
-// Cleans every link in the post body: keeps only href/target/rel/title/id,
-// and removes <mark>, <span>, <font>, <u> wrappers the editor puts inside links
-// (highlights / inline colors). The page CSS then styles the link.
 function cleanLinks(html: string): string {
   return html.replace(
     /<a(\s[^>]*)?>([\s\S]*?)<\/a>/gi,
@@ -84,83 +54,76 @@ function cleanLinks(html: string): string {
       const kept = attrs
         ? (
             attrs.match(
-              /\s(?:href|target|rel|title|id)\s*=\s*("[^"]*"|'[^']*')/gi
+              /\s(?:href|target|rel|title|id)\s*=\s*("[^"]*"|'[^']*')/gi,
             ) || []
           ).join("")
-        : ""
-
+        : "";
       const cleanInner = inner.replace(
         /<\/?(?:mark|span|font|u)\b[^>]*>/gi,
-        ""
-      )
-
-      return `<a${kept}>${cleanInner}</a>`
-    }
-  )
+        "",
+      );
+      return `<a${kept}>${cleanInner}</a>`;
+    },
+  );
 }
 
-/**
- * TipTap saves the header row inside <tbody>. Move it into <thead>
- * so the body rows are counted correctly.
- */
+function cellsToHeader(row: string): string {
+  return row.replace(
+    /<td(\s[^>]*)?>([\s\S]*?)<\/td>/gi,
+    (_cell, attrs: string | undefined, content: string) =>
+      `<th${attrs ?? ""}>${content}</th>`,
+  );
+}
+
+// Moves the header row into <thead>.
 function ensureThead(inner: string): string {
-  if (/<thead\b/i.test(inner)) return inner
-
-  const firstRow = inner.match(/<tr\b[^>]*>[\s\S]*?<\/tr>/i)?.[0]
-  if (!firstRow || !/<th\b/i.test(firstRow)) return inner
-
-  const rest = inner.replace(firstRow, "")
-  const idx = rest.search(/<tbody\b|<tr\b/i)
-  if (idx === -1) return inner
-
-  const hasTbody = /^<tbody\b/i.test(rest.slice(idx))
-  const body = hasTbody ? rest.slice(idx) : `<tbody>${rest.slice(idx)}</tbody>`
-
-  return `${rest.slice(0, idx)}<thead>${firstRow}</thead>${body}`
-}
-
-/**
- * Adds CSS to a tag's attributes. If the tag already has a style
- * (for example text-align from the editor), the CSS is merged into it.
- */
-function addStyle(attrs: string, css: string): string {
-  const styleMatch = attrs.match(/\sstyle\s*=\s*("([^"]*)"|'([^']*)')/i)
-
-  if (styleMatch) {
-    const existing = (styleMatch[2] ?? styleMatch[3] ?? "").trim()
-    const separator = existing && !existing.endsWith(";") ? ";" : ""
-    return attrs.replace(
-      styleMatch[0],
-      ` style="${existing}${separator}${css}"`
-    )
+  if (/<thead\b/i.test(inner)) {
+    return inner.replace(
+      /(<thead\b[^>]*>[\s\S]*?<tr\b[^>]*>)([\s\S]*?)(<\/tr>[\s\S]*?<\/thead>)/i,
+      (_match, before: string, cells: string, after: string) =>
+        `${before}${cellsToHeader(cells)}${after}`,
+    );
   }
 
-  return `${attrs} style="${css}"`
+  const firstRow = inner.match(/<tr\b[^>]*>[\s\S]*?<\/tr>/i)?.[0];
+  if (!firstRow) return inner;
+
+  const headerRow = cellsToHeader(firstRow);
+  const rest = inner.replace(firstRow, "");
+
+  if (/<tbody\b/i.test(rest) || /<tfoot\b/i.test(rest)) {
+    return `<thead>${headerRow}</thead>${rest}`;
+  }
+
+  const remaining = rest.trim();
+  return `<thead>${headerRow}</thead>${
+    remaining ? `<tbody>${remaining}</tbody>` : ""
+  }`;
 }
 
-/**
- * Cleans the editor's table markup, moves the header into <thead>,
- * applies the colors inline, and wraps each table in a scroll box.
- *
- * Colors:
- *   header row  -> deep teal, white text
- *   body rows   -> white, emerald tint, white, emerald tint ...
- * Text alignment set in the editor (left/center/right/justify) is kept.
- */
+function addStyle(attrs: string, css: string): string {
+  const match = attrs.match(/\sstyle\s*=\s*("([^"]*)"|'([^']*)')/i);
+  if (match) {
+    const existing = (match[2] ?? match[3] ?? "").trim();
+    const separator = existing && !existing.endsWith(";") ? ";" : "";
+    return attrs.replace(match[0], ` style="${existing}${separator}${css}"`);
+  }
+  return `${attrs} style="${css}"`;
+}
+
 function styleTables(html: string): string {
   const stripAttrs = (attrs: string) =>
     attrs.replace(
-      /\s(?:style|width|height|bgcolor|colwidth|align|valign)\s*=\s*("[^"]*"|'[^']*')/gi,
-      ""
-    )
+      /\s(?:width|height|bgcolor|colwidth)\s*=\s*("[^"]*"|'[^']*')/gi,
+      "",
+    );
 
-  // Recolor paragraphs and inline tags inside a cell, keeping their text-align.
   const styleInner = (inner: string, color: string) =>
     inner.replace(
       /<(p|strong|b|em|i|span)(\s[^>]*)?>/gi,
       (_m, tag: string, a: string | undefined) =>
-        `<${tag}${addStyle(a ?? "", `color:${color} !important;margin:0 !important;`)}>`
-    )
+        `<${tag}${addStyle(a ?? "", `color:${color} !important;margin:0 !important;`)}>`,
+    );
 
   return html.replace(
     /<table(\s[^>]*)?>([\s\S]*?)<\/table>/gi,
@@ -171,53 +134,43 @@ function styleTables(html: string): string {
         .replace(
           /<(thead|tbody|tfoot|tr|th|td)(\s[^>]*)?>/gi,
           (_m, tag: string, a: string | undefined) =>
-            `<${tag}${a ? stripAttrs(a) : ""}>`
-        )
+            `<${tag}${a ? stripAttrs(a) : ""}>`,
+        );
 
-      const withThead = ensureThead(cleaned)
-
-      let bodyRow = 0
-
-      const colored = withThead
+      let bodyRow = 0;
+      const colored = ensureThead(cleaned)
         .replace(
           /<th(\s[^>]*)?>([\s\S]*?)<\/th>/gi,
           (_m, a: string | undefined, inner: string) =>
             `<th${addStyle(
               a ?? "",
-              `background-color:${TABLE_HEADER_BG} !important;color:#ffffff !important;padding:12px 16px;font-weight:600;text-align:left;vertical-align:middle;border:0;`
-            )}>${styleInner(inner, "#ffffff")}</th>`
+              `background-color:${TABLE_HEADER_BG} !important;color:#ffffff !important;padding:12px 16px;font-weight:600;vertical-align:middle;border:0;`,
+            )}>${styleInner(inner, "#ffffff")}</th>`,
         )
         .replace(
           /<tr(\s[^>]*)?>([\s\S]*?)<\/tr>/gi,
           (match, a: string | undefined, inner: string) => {
-            if (/<th\b/i.test(inner)) return match // header row
-
-            const bg = bodyRow % 2 === 0 ? TABLE_ROW_ODD : TABLE_ROW_EVEN
-            bodyRow += 1
-
+            if (/<th\b/i.test(inner)) return match;
+            const bg = bodyRow % 2 === 0 ? TABLE_ROW_ODD : TABLE_ROW_EVEN;
+            bodyRow += 1;
             const cells = inner.replace(
               /<td(\s[^>]*)?>([\s\S]*?)<\/td>/gi,
               (_c, ca: string | undefined, content: string) =>
                 `<td${addStyle(
                   ca ?? "",
-                  `background-color:${bg} !important;color:${TABLE_TEXT};padding:12px 16px;vertical-align:middle;border:0;`
-                )}>${styleInner(content, TABLE_TEXT)}</td>`
-            )
+                  `background-color:${bg} !important;color:${TABLE_TEXT} !important;padding:12px 16px;vertical-align:middle;border:0;`,
+                )}>${styleInner(content, TABLE_TEXT)}</td>`,
+            );
+            return `<tr${a ?? ""}>${cells}</tr>`;
+          },
+        );
 
-            return `<tr${a ?? ""}>${cells}</tr>`
-          }
-        )
-
-      return `<div class="blog-table my-5 w-full max-w-full overflow-x-auto overscroll-x-contain rounded-xl border border-deep-teal/20 bg-white shadow-[0_2px_10px_rgba(6,63,58,0.08)] [-webkit-overflow-scrolling:touch]"><table style="width:100%;min-width:520px;margin:0;border-collapse:collapse;text-align:left;font-size:14px;">${colored}</table></div>`
-    }
-  )
+      return `<div class="blog-table my-5 w-full max-w-full overflow-x-auto overscroll-x-contain rounded-xl border border-deep-teal/20 bg-white shadow-[0_2px_10px_rgba(6,63,58,0.08)] [-webkit-overflow-scrolling:touch]"><table style="width:100%;min-width:520px;margin:0;border-collapse:collapse;text-align:left;font-size:14px;">${colored}</table></div>`;
+    },
+  );
 }
 
-type TocItem = {
-  id: string
-  text: string
-  level: 2 | 3
-}
+type TocItem = { id: string; text: string; level: 2 | 3 };
 
 function slugifyHeading(text: string): string {
   return text
@@ -226,17 +179,12 @@ function slugifyHeading(text: string): string {
     .replace(/[^a-z0-9\s-]/g, "")
     .trim()
     .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
+    .replace(/-+/g, "-");
 }
 
-// Adds an id to every h2/h3 in the post body (keeps existing ids)
-// and returns the table of contents built from those headings.
-function addHeadingIdsAndBuildToc(html: string): {
-  html: string
-  toc: TocItem[]
-} {
-  const toc: TocItem[] = []
-  const used = new Set<string>()
+function addHeadingIdsAndBuildToc(html: string) {
+  const toc: TocItem[] = [];
+  const used = new Set<string>();
 
   const result = html.replace(
     /<h([23])(\b[^>]*)>([\s\S]*?)<\/h\1>/gi,
@@ -246,37 +194,34 @@ function addHeadingIdsAndBuildToc(html: string): {
         .replace(/&amp;/g, "&")
         .replace(/&nbsp;/g, " ")
         .replace(/\s+/g, " ")
-        .trim()
+        .trim();
 
-      if (!text) {
-        return `<h${level}${attrs}>${inner}</h${level}>`
-      }
+      if (!text) return `<h${level}${attrs}>${inner}</h${level}>`;
 
-      const existing = attrs.match(/\sid=["']([^"']+)["']/i)
-      let id = existing ? existing[1] : slugifyHeading(text) || "section"
+      const existing = attrs.match(/\sid=["']([^"']+)["']/i);
+      let id = existing ? existing[1] : slugifyHeading(text) || "section";
 
       if (!existing) {
-        const base = id
-        let count = 2
+        const base = id;
+        let count = 2;
         while (used.has(id)) {
-          id = `${base}-${count}`
-          count += 1
+          id = `${base}-${count}`;
+          count += 1;
         }
       }
 
-      used.add(id)
-      toc.push({ id, text, level: Number(level) as 2 | 3 })
+      used.add(id);
+      toc.push({ id, text, level: Number(level) as 2 | 3 });
 
       return existing
         ? `<h${level}${attrs}>${inner}</h${level}>`
-        : `<h${level}${attrs} id="${id}">${inner}</h${level}>`
-    }
-  )
+        : `<h${level}${attrs} id="${id}">${inner}</h${level}>`;
+    },
+  );
 
-  return { html: result, toc }
+  return { html: result, toc };
 }
 
-// cache() makes generateMetadata and the page share ONE database query.
 const getPost = cache(async (slug: string) => {
   const [post] = await db
     .select({
@@ -312,97 +257,85 @@ const getPost = cache(async (slug: string) => {
     .leftJoin(categories, eq(posts.categoryId, categories.id))
     .leftJoin(users, eq(posts.authorId, users.id))
     .where(eq(posts.slug, slug))
-    .limit(1)
+    .limit(1);
+  return post;
+});
 
-  return post
-})
-
-type PostCategory = { id: string; name: string }
-
-// All categories of a post, primary category first.
 async function getPostCategoryList(post: {
-  id: string
-  categoryId: string | null
-  categoryName: string | null
-}): Promise<PostCategory[]> {
+  id: string;
+  categoryId: string | null;
+  categoryName: string | null;
+}) {
   const rows = await db
     .select({ id: categories.id, name: categories.name })
     .from(postCategories)
     .innerJoin(categories, eq(postCategories.categoryId, categories.id))
     .where(eq(postCategories.postId, post.id))
-    .orderBy(asc(categories.name))
+    .orderBy(asc(categories.name));
 
-  const list: PostCategory[] = [...rows]
+  const list: { id: string; name: string }[] = [...rows];
 
-  // Old posts may only have the primary category, so make sure it is included.
   if (post.categoryId && !list.some((c) => c.id === post.categoryId)) {
-    list.push({
-      id: post.categoryId,
-      name: post.categoryName ?? "",
-    })
+    list.push({ id: post.categoryId, name: post.categoryName ?? "" });
   }
 
-  // Primary first, then the rest
   list.sort((a, b) => {
-    if (a.id === post.categoryId) return -1
-    if (b.id === post.categoryId) return 1
-    return 0
-  })
+    if (a.id === post.categoryId) return -1;
+    if (b.id === post.categoryId) return 1;
+    return 0;
+  });
 
-  return list.filter((c) => c.name)
+  return list.filter((c) => c.name);
 }
 
-// Related posts: published posts sharing at least one category come first
-// (newest first). If there are fewer than the limit, the rest is filled
-// with the newest other published posts.
+type RelatedPost = {
+  id: number | string;
+  title: string;
+  slug: string;
+  featuredImage: string | null;
+};
+
 async function getOtherPosts(currentSlug: string, categoryIds: string[]) {
+  const fields = {
+    id: posts.id,
+    title: posts.title,
+    slug: posts.slug,
+    featuredImage: posts.featuredImage,
+  };
   let related: {
-    id: string
-    title: string
-    slug: string
-    featuredImage: string | null
-  }[] = []
+    id: string;
+    title: string;
+    slug: string;
+    featuredImage: string | null;
+  }[] = [];
 
   if (categoryIds.length > 0) {
     const rows = await db
-      .selectDistinct({
-        id: posts.id,
-        title: posts.title,
-        slug: posts.slug,
-        featuredImage: posts.featuredImage,
-        publishedAt: posts.publishedAt,
-      })
+      .selectDistinct({ ...fields, publishedAt: posts.publishedAt })
       .from(posts)
       .innerJoin(postCategories, eq(postCategories.postId, posts.id))
       .where(
         and(
           eq(posts.status, "published"),
           ne(posts.slug, currentSlug),
-          inArray(postCategories.categoryId, categoryIds)
-        )
+          inArray(postCategories.categoryId, categoryIds),
+        ),
       )
       .orderBy(desc(posts.publishedAt))
-      .limit(RELATED_LIMIT)
+      .limit(RELATED_LIMIT);
 
     related = rows.map(({ id, title, slug, featuredImage }) => ({
       id,
       title,
       slug,
       featuredImage,
-    }))
+    }));
   }
 
-  if (related.length >= RELATED_LIMIT) {
-    return related
-  }
+  if (related.length >= RELATED_LIMIT) return related;
 
   const fillers = await db
-    .select({
-      id: posts.id,
-      title: posts.title,
-      slug: posts.slug,
-      featuredImage: posts.featuredImage,
-    })
+    .select(fields)
     .from(posts)
     .where(
       and(
@@ -411,34 +344,34 @@ async function getOtherPosts(currentSlug: string, categoryIds: string[]) {
         related.length > 0
           ? notInArray(
               posts.id,
-              related.map((p) => p.id)
+              related.map((p) => p.id),
             )
-          : undefined
-      )
+          : undefined,
+      ),
     )
     .orderBy(desc(posts.publishedAt))
-    .limit(RELATED_LIMIT - related.length)
+    .limit(RELATED_LIMIT - related.length);
 
-  return [...related, ...fillers]
+  return [...related, ...fillers];
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ slug: string }>
+  params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params
-  const post = await getPost(slug)
+  const { slug } = await params;
+  const post = await getPost(slug);
+  if (!post) return {};
 
-  if (!post) {
-    return {}
-  }
-
-  const canonicalUrl = post.canonicalUrl || `/blog/${post.slug}`
+  const canonicalUrl = post.canonicalUrl || `/blog/${post.slug}`;
+  const description = post.metaDescription || post.excerpt || undefined;
+  const image = post.ogImage || post.featuredImage;
+  const twitterImage = post.twitterImage || image;
 
   return {
     title: post.seoTitle || post.title,
-    description: post.metaDescription || post.excerpt || undefined,
+    description,
     keywords: post.focusKeyphrase || undefined,
     alternates: { canonical: canonicalUrl },
     robots: {
@@ -447,71 +380,58 @@ export async function generateMetadata({
     },
     openGraph: {
       title: post.ogTitle || post.seoTitle || post.title,
-      description:
-        post.ogDescription ||
-        post.metaDescription ||
-        post.excerpt ||
-        undefined,
+      description: post.ogDescription || description,
       url: canonicalUrl,
-      images: post.ogImage
-        ? [{ url: post.ogImage }]
-        : post.featuredImage
-          ? [{ url: post.featuredImage }]
-          : undefined,
+      images: image ? [{ url: image }] : undefined,
       type: "article",
     },
     twitter: {
       card: "summary_large_image",
-      title:
-        post.twitterTitle ||
-        post.ogTitle ||
-        post.seoTitle ||
-        post.title,
-      description:
-        post.twitterDescription ||
-        post.ogDescription ||
-        post.metaDescription ||
-        post.excerpt ||
-        undefined,
-      images:
-        post.twitterImage || post.ogImage || post.featuredImage
-          ? [post.twitterImage || post.ogImage || post.featuredImage!]
-          : undefined,
+      title: post.twitterTitle || post.ogTitle || post.seoTitle || post.title,
+      description: post.twitterDescription || post.ogDescription || description,
+      images: twitterImage ? [twitterImage] : undefined,
     },
-  }
+  };
 }
 
-type RelatedPost = {
-  id: number | string
-  title: string
-  slug: string
-  featuredImage: string | null
-}
-
-// Simple, compact table of contents: no numbers, H3 slightly indented.
-function TocList({ toc }: { toc: TocItem[] }) {
+function TocBox({
+  toc,
+  className = "",
+}: {
+  toc: TocItem[];
+  className?: string;
+}) {
   return (
-    <ul className="space-y-0.5">
-      {toc.map((item) => (
-        <li key={item.id} className={item.level === 3 ? "pl-4" : ""}>
-          <a
-            href={`#${item.id}`}
-            className="flex items-start gap-2 py-0.5 text-sm leading-snug text-charcoal transition-colors hover:text-emerald"
-          >
-            <span
-              aria-hidden="true"
-              className={`mt-[7px] shrink-0 rounded-full bg-emerald ${
-                item.level === 3 ? "h-1 w-1 opacity-60" : "h-1.5 w-1.5"
-              }`}
-            />
-            <span className={item.level === 2 ? "font-medium" : ""}>
-              {item.text}
-            </span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  )
+    <nav
+      aria-label="Table of contents"
+      className={`rounded-xl border border-deep-teal/20 bg-white p-3 ${className}`}
+    >
+      <p className="mb-2 flex items-center gap-1.5 border-b border-deep-teal/10 pb-2 text-xs font-semibold text-deep-teal">
+        <ListOrdered className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        Table of Contents
+      </p>
+      <ul>
+        {toc.map((item) => (
+          <li key={item.id} className={item.level === 3 ? "pl-3" : ""}>
+            <a
+              href={`#${item.id}`}
+              className="flex items-start gap-2 py-0.5 text-xs leading-snug text-charcoal transition-colors hover:text-emerald"
+            >
+              <span
+                aria-hidden="true"
+                className={`mt-[5px] shrink-0 rounded-full bg-emerald ${
+                  item.level === 3 ? "h-1 w-1 opacity-60" : "h-1.5 w-1.5"
+                }`}
+              />
+              <span className={item.level === 2 ? "font-medium" : ""}>
+                {item.text}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
 }
 
 function RelatedPostsList({ items }: { items: RelatedPost[] }) {
@@ -534,7 +454,6 @@ function RelatedPostsList({ items }: { items: RelatedPost[] }) {
                 />
               )}
             </div>
-
             <span className="line-clamp-3 text-sm font-medium leading-snug text-charcoal transition-colors group-hover:text-emerald">
               {item.title}
             </span>
@@ -542,51 +461,74 @@ function RelatedPostsList({ items }: { items: RelatedPost[] }) {
         </li>
       ))}
     </ul>
-  )
+  );
 }
+
+const PROSE_CLASSES = `
+  prose prose-sm sm:prose-base max-w-none text-charcoal
+  prose-p:my-3 prose-p:leading-7 sm:prose-p:leading-7
+  prose-headings:font-medium prose-headings:tracking-tight prose-headings:text-deep-teal
+  prose-h2:font-semibold prose-h3:font-semibold prose-h4:font-semibold
+  prose-h2:mb-3 prose-h2:mt-7 prose-h2:text-xl sm:prose-h2:text-2xl
+  prose-h3:mb-2 prose-h3:mt-5 prose-h3:text-lg sm:prose-h3:text-xl
+  prose-h4:mb-2 prose-h4:mt-4
+  [&_h2]:scroll-mt-24 [&_h3]:scroll-mt-24
+  [&_a]:!font-semibold [&_a]:!text-emerald [&_a]:!bg-transparent [&_a]:!underline
+  [&_a]:!decoration-gold [&_a]:!decoration-2 [&_a]:!underline-offset-4
+  [&_a]:transition-colors [&_a:hover]:!text-deep-teal
+  [&_a_*]:!text-inherit [&_a_*]:!bg-transparent [&_a_*]:!font-semibold
+  [&_mark]:!bg-transparent [&_mark]:!text-inherit
+  [&_th_a]:!text-white [&_th_a]:!decoration-white/60 [&_th_a:hover]:!text-gold-light
+  prose-strong:font-medium prose-strong:text-charcoal
+  prose-li:my-0.5 prose-li:leading-7 prose-li:marker:text-emerald
+  [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6
+  [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-6
+  [&_li>ul]:my-1 [&_li>ol]:my-1
+  [&_blockquote]:my-4 [&_blockquote]:border-l-4 [&_blockquote]:border-emerald
+  [&_blockquote]:bg-soft-beige/40 [&_blockquote]:px-4 [&_blockquote]:py-2
+  [&_blockquote]:text-muted-teal
+  [&_hr]:my-6 [&_hr]:border-soft-beige
+  [&_thead]:!border-0 [&_tr]:!border-0
+  [&_code]:rounded [&_code]:bg-soft-beige [&_code]:px-1.5 [&_code]:py-0.5
+  [&_code]:text-[0.9em] [&_code]:text-charcoal
+  [&_pre]:my-4 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-deep-teal [&_pre]:p-4
+  [&_img]:my-5 [&_img]:rounded-xl
+  [&_figure]:my-5
+  [&_figcaption]:mt-2 [&_figcaption]:text-center [&_figcaption]:text-xs
+  [&_figcaption]:text-muted-teal
+`;
 
 export default async function PostPage({
   params,
 }: {
-  params: Promise<{ slug: string }>
+  params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params
-  const post = await getPost(slug)
+  const { slug } = await params;
+  const post = await getPost(slug);
 
-  if (!post || post.status !== "published") {
-    notFound()
-  }
+  if (!post || post.status !== "published") notFound();
 
-  const postCategoryList = await getPostCategoryList(post)
+  const postCategoryList = await getPostCategoryList(post);
   const otherPosts = await getOtherPosts(
     slug,
-    postCategoryList.map((c) => c.id)
-  )
+    postCategoryList.map((c) => c.id),
+  );
+  const categoryNames = postCategoryList.map((c) => c.name);
+  const pageUrl = toAbsoluteUrl(post.canonicalUrl || `/blog/${post.slug}`);
+  const rawImage = post.featuredImage || post.ogImage;
 
-  const categoryNames = postCategoryList.map((c) => c.name)
-
-  const pageUrl = toAbsoluteUrl(post.canonicalUrl || `/blog/${post.slug}`)
-  const imageUrl = post.featuredImage
-    ? toAbsoluteUrl(post.featuredImage)
-    : post.ogImage
-      ? toAbsoluteUrl(post.ogImage)
-      : undefined
-
-  // Default schema: website URL, blog type, title, meta description, focus keyword, image URL.
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": post.schemaType || "BlogPosting",
     "@id": `${pageUrl}#article`,
     url: pageUrl,
     mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
-    isPartOf: SITE_URL
-      ? { "@type": "WebSite", url: SITE_URL }
-      : undefined,
+    isPartOf: SITE_URL ? { "@type": "WebSite", url: SITE_URL } : undefined,
     headline: post.seoTitle || post.title,
     name: post.title,
     description: post.metaDescription || post.excerpt || undefined,
     keywords: post.focusKeyphrase || undefined,
-    image: imageUrl,
+    image: rawImage ? toAbsoluteUrl(rawImage) : undefined,
     articleSection:
       categoryNames.length > 1
         ? categoryNames
@@ -597,32 +539,22 @@ export default async function PostPage({
     author: post.authorName
       ? { "@type": "Person", name: post.authorName }
       : undefined,
-  }
+  };
 
-  // Custom JSON-LD pasted in the dashboard (FAQPage, HowTo, Event, etc.)
-  const customJsonLd = parseCustomSchema(post.customSchema)
-
-  // Lazy-load images inside the post body so they don't block the page.
+  const customJsonLd = parseCustomSchema(post.customSchema);
   const lazyContent = post.content.replace(
     /<img(?![^>]*\sloading=)/gi,
-    '<img loading="lazy" decoding="async"'
-  )
-
-  // Clean links (remove editor highlights / inline colors).
-  const linksCleaned = cleanLinks(lazyContent)
-
-  // Clean, color and wrap each table without mutating stored HTML.
-  const tablesStyled = styleTables(linksCleaned)
-
-  // Add heading ids and build the table of contents.
-  const { html: content, toc } = addHeadingIdsAndBuildToc(tablesStyled)
+    '<img loading="lazy" decoding="async"',
+  );
+  const { html: content, toc } = addHeadingIdsAndBuildToc(
+    styleTables(cleanLinks(lazyContent)),
+  );
 
   return (
     <div>
-      {/* Hero: green, same style as the tool pages and blog list */}
+      {/* Hero */}
       <section className="relative overflow-hidden bg-deep-teal pb-14 pt-8 sm:pb-16 sm:pt-10">
         <div className="relative z-10 mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-          {/* Breadcrumb: centred */}
           <nav
             aria-label="Breadcrumb"
             className="mb-3 flex flex-wrap items-center justify-center gap-2 text-sm text-white/70 sm:mb-4"
@@ -630,9 +562,7 @@ export default async function PostPage({
             <Link href="/" className="transition-colors hover:text-gold">
               Home
             </Link>
-
             <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-
             <Link
               href="/blog"
               className="relative inline-block text-gold transition-colors hover:text-white"
@@ -661,43 +591,20 @@ export default async function PostPage({
             {post.title}
           </h1>
 
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-white/70 sm:text-sm">
+          <div className="mt-3 flex flex-col items-center gap-1 text-xs text-white/70 sm:text-sm">
             <span>By {post.authorName || "Admin"}</span>
-
             {post.publishedAt && (
-              <>
-                <span aria-hidden="true">&middot;</span>
-
-                <time dateTime={new Date(post.publishedAt).toISOString()}>
-                  {new Date(post.publishedAt).toLocaleDateString("en-US", {
-                    month: "long",
-                    day: "numeric",
-                    year: "numeric",
-                  })}
-                </time>
-              </>
+              <time dateTime={new Date(post.publishedAt).toISOString()}>
+                {new Date(post.publishedAt).toLocaleDateString("en-US", {
+                  month: "long",
+                  day: "numeric",
+                  year: "numeric",
+                })}
+              </time>
             )}
           </div>
-
-          {/* All categories of this post (primary first) */}
-          {postCategoryList.length > 0 && (
-            <ul
-              aria-label="Categories"
-              className="mt-3 flex flex-wrap items-center justify-center gap-1.5"
-            >
-              {postCategoryList.map((cat) => (
-                <li
-                  key={cat.id}
-                  className="rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-semibold tracking-[0.12em] text-white/90"
-                >
-                  {cat.name.toUpperCase()}
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
 
-        {/* Wavy bottom */}
         <svg
           aria-hidden="true"
           viewBox="0 0 1440 80"
@@ -712,209 +619,95 @@ export default async function PostPage({
       </section>
 
       {/* Blog view */}
-      <div className="bg-white">
-        <article className="mx-auto max-w-5xl px-4 pb-10 pt-5 sm:px-6 sm:pb-14 sm:pt-6 lg:px-8">
-          {/* JSON-LD: default schema from the schema type */}
-          {/* eslint-disable-next-line react/no-danger */}
+      <div className="min-h-screen bg-warm-white px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: toJsonLdString(jsonLd) }}
+        />
+        {customJsonLd && (
           <script
             type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: toJsonLdString(jsonLd),
-            }}
+            dangerouslySetInnerHTML={{ __html: toJsonLdString(customJsonLd) }}
           />
+        )}
 
-          {/* JSON-LD: custom schema pasted in the dashboard */}
-          {customJsonLd && (
-            // eslint-disable-next-line react/no-danger
-            <script
-              type="application/ld+json"
-              dangerouslySetInnerHTML={{
-                __html: toJsonLdString(customJsonLd),
-              }}
-            />
+        <div className="mx-auto w-full max-w-7xl">
+          <div className="mb-4">
+            <Link
+              href="/blog"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald transition-colors hover:text-rich-emerald"
+            >
+              ← Back to blogs
+            </Link>
+          </div>
+
+          {/* Article on the left, separate sticky contents on the right */}
+          <div
+            className={
+              toc.length > 0
+                ? "lg:grid lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-10"
+                : ""
+            }
+          >
+            <article className="min-w-0 rounded-2xl border-[1.5px] border-deep-teal/60 bg-card p-5 shadow-[inset_0_0_14px_rgba(6,63,58,0.2),0_2px_4px_rgba(6,63,58,0.1),0_12px_26px_rgba(6,63,58,0.18)] sm:p-8 lg:p-6">
+              {post.featuredImage && (
+                <div className="relative mb-5 aspect-[16/9] w-full overflow-hidden rounded-2xl bg-soft-beige">
+                  <Image
+                    src={post.featuredImage}
+                    alt={post.title}
+                    fill
+                    priority
+                    quality={75}
+                    sizes="(min-width: 1280px) 900px, (min-width: 1024px) 65vw, 100vw"
+                    className="object-cover"
+                  />
+                </div>
+              )}
+
+              {toc.length > 0 && (
+                <TocBox toc={toc} className="mb-5 lg:hidden" />
+              )}
+
+              <div
+                className={PROSE_CLASSES}
+                dangerouslySetInnerHTML={{ __html: content }}
+              />
+            </article>
+
+            {toc.length > 0 && (
+              <aside className="hidden lg:block">
+                <TocBox toc={toc} className="sticky top-24" />
+              </aside>
+            )}
+          </div>
+
+          {/* Separate FAQs */}
+          {/* Separate FAQs */}
+          {/* Separate FAQs */}
+          <div className="mx-auto mt-8 w-full max-w-5xl rounded-2xl bg-white p-4 empty:hidden sm:p-6 [&>*]:!m-0 [&>*]:!max-w-none [&>*>*]:!max-w-none">
+            <PostFaqSection faqs={post.faqs} />
+          </div>
+
+          {/* Related posts */}
+          {otherPosts.length > 0 && (
+            <section aria-label="Related posts" className="mt-8">
+              <h2 className="mb-2 text-sm font-semibold text-deep-teal">
+                Related Posts
+              </h2>
+              <RelatedPostsList items={otherPosts} />
+            </section>
           )}
 
-          <div className="mx-auto w-full min-w-0 max-w-4xl">
-            {/* Back button above the image */}
-            <div className="mb-4">
-              <Link
-                href="/blog"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald transition-colors hover:text-rich-emerald"
-              >
-                ← Back to blogs
-              </Link>
-            </div>
-
-            {post.featuredImage && (
-              <div className="relative mb-6 aspect-[16/9] w-full overflow-hidden rounded-2xl bg-soft-beige">
-                <Image
-                  src={post.featuredImage}
-                  alt={post.title}
-                  fill
-                  priority
-                  quality={75}
-                  sizes="(min-width: 896px) 896px, 100vw"
-                  className="object-cover"
-                />
-              </div>
-            )}
-
-            {/* Table of contents: the only one, right after the featured image */}
-            {toc.length > 0 && (
-              <nav
-                aria-label="Table of contents"
-                className="mb-6 overflow-hidden rounded-2xl border border-deep-teal/20 bg-white shadow-[0_2px_10px_rgba(6,63,58,0.08)]"
-              >
-                <div className="flex items-center gap-2 bg-deep-teal px-4 py-2.5 text-sm font-semibold text-white">
-                  <ListOrdered
-                    className="h-4 w-4 shrink-0 text-gold-light"
-                    aria-hidden="true"
-                  />
-                  Table of Contents
-                </div>
-
-                <div className="px-4 py-3">
-                  <TocList toc={toc} />
-                </div>
-              </nav>
-            )}
-
-            <div
-              className="
-                prose prose-sm sm:prose-base
-                max-w-none
-                text-charcoal
-
-                prose-p:my-3
-                prose-p:leading-7
-                sm:prose-p:leading-7
-
-                prose-headings:font-medium
-                prose-headings:tracking-tight
-                prose-headings:text-charcoal
-
-                prose-h2:mb-3
-                prose-h2:mt-7
-                prose-h2:text-xl
-                sm:prose-h2:text-2xl
-
-                prose-h3:mb-2
-                prose-h3:mt-5
-                prose-h3:text-lg
-                sm:prose-h3:text-xl
-
-                prose-h4:mb-2
-                prose-h4:mt-4
-
-                [&_h2]:scroll-mt-24
-                [&_h3]:scroll-mt-24
-
-                [&_a]:!font-semibold
-                [&_a]:!text-emerald
-                [&_a]:!bg-transparent
-                [&_a]:!underline
-                [&_a]:!decoration-gold
-                [&_a]:!decoration-2
-                [&_a]:!underline-offset-4
-                [&_a]:transition-colors
-                [&_a:hover]:!text-deep-teal
-                [&_a_*]:!text-inherit
-                [&_a_*]:!bg-transparent
-                [&_a_*]:!font-semibold
-                [&_mark]:!bg-transparent
-                [&_mark]:!text-inherit
-
-                [&_th_a]:!text-white
-                [&_th_a]:!decoration-white/60
-                [&_th_a:hover]:!text-gold-light
-
-                prose-strong:font-medium
-                prose-strong:text-charcoal
-
-                prose-li:my-0.5
-                prose-li:leading-7
-                prose-li:marker:text-emerald
-
-                [&_ul]:my-3
-                [&_ul]:list-disc
-                [&_ul]:pl-6
-
-                [&_ol]:my-3
-                [&_ol]:list-decimal
-                [&_ol]:pl-6
-
-                [&_li>ul]:my-1
-                [&_li>ol]:my-1
-
-                [&_blockquote]:my-4
-                [&_blockquote]:border-l-4
-                [&_blockquote]:border-emerald
-                [&_blockquote]:bg-soft-beige/40
-                [&_blockquote]:px-4
-                [&_blockquote]:py-2
-                [&_blockquote]:text-muted-teal
-
-                [&_hr]:my-6
-                [&_hr]:border-soft-beige
-
-                [&_thead]:!border-0
-                [&_tr]:!border-0
-
-                [&_code]:rounded
-                [&_code]:bg-soft-beige
-                [&_code]:px-1.5
-                [&_code]:py-0.5
-                [&_code]:text-[0.9em]
-                [&_code]:text-charcoal
-
-                [&_pre]:my-4
-                [&_pre]:overflow-x-auto
-                [&_pre]:rounded-xl
-                [&_pre]:bg-deep-teal
-                [&_pre]:p-4
-
-                [&_img]:my-5
-                [&_img]:rounded-xl
-
-                [&_figure]:my-5
-
-                [&_figcaption]:mt-2
-                [&_figcaption]:text-center
-                [&_figcaption]:text-xs
-                [&_figcaption]:text-muted-teal
-              "
-              dangerouslySetInnerHTML={{ __html: content }}
-            />
-
-            <PostFaqSection faqs={post.faqs} />
-
-            {/* Related posts: bottom of the page, all screen sizes */}
-            {otherPosts.length > 0 && (
-              <section
-                aria-label="Related posts"
-                className="mt-8 overflow-hidden rounded-2xl border border-deep-teal/20 bg-white shadow-[0_2px_10px_rgba(6,63,58,0.08)]"
-              >
-                <h2 className="bg-deep-teal px-4 py-3 text-sm font-semibold text-white">
-                  Related Posts
-                </h2>
-
-                <div className="p-3">
-                  <RelatedPostsList items={otherPosts} />
-                </div>
-              </section>
-            )}
-
-            <div className="mt-8 border-t border-soft-beige pt-4">
-              <Link
-                href="/blog"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald transition-colors hover:text-rich-emerald"
-              >
-                ← Back to all articles
-              </Link>
-            </div>
+          <div className="mt-8 border-t border-soft-beige pt-4">
+            <Link
+              href="/blog"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald transition-colors hover:text-rich-emerald"
+            >
+              ← Back to all articles
+            </Link>
           </div>
-        </article>
+        </div>
       </div>
     </div>
-  )
+  );
 }

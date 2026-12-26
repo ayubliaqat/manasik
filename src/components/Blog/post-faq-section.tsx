@@ -37,7 +37,7 @@ export default function PostFaqSection({
   return (
     <section
       aria-labelledby="post-faq-heading"
-      className="bg-white py-10 sm:py-12 lg:py-14"
+      className="py-10 sm:py-12 lg:py-14"
     >
       <script
         type="application/ld+json"
