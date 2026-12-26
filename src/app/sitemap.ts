@@ -1,3 +1,4 @@
+
 import type { MetadataRoute } from "next"
 import { desc, eq } from "drizzle-orm"
 import { db } from "@/db"
@@ -5,7 +6,9 @@ import { posts } from "@/db/schema"
 
 const BASE_URL = "https://www.islam-religion.com"
 
-export const revalidate = 300
+// Temporary debugging settings
+export const dynamic = "force-dynamic"
+export const revalidate = 0
 
 type StaticRoute = {
   path: string
@@ -28,78 +31,25 @@ const STATIC_ROUTES: StaticRoute[] = [
   // Tools hub
   { path: "/islamic-tools", changeFrequency: "weekly", priority: 0.9 },
 
-  // Tool pages (all 13)
-  {
-    path: "/islamic-tools/hajj-packing-checklist",
-    changeFrequency: "monthly",
-    priority: 0.8,
-  },
-  {
-    path: "/islamic-tools/umrah-packing-checklist",
-    changeFrequency: "monthly",
-    priority: 0.8,
-  },
-  {
-    path: "/islamic-tools/hajj-umrah-cost-estimator",
-    changeFrequency: "monthly",
-    priority: 0.8,
-  },
-  {
-    path: "/islamic-tools/zakat-calculator",
-    changeFrequency: "monthly",
-    priority: 0.8,
-  },
-  {
-    path: "/islamic-tools/99-names-of-allah",
-    changeFrequency: "monthly",
-    priority: 0.8,
-  },
-  {
-    path: "/islamic-tools/tasbih-counter",
-    changeFrequency: "monthly",
-    priority: 0.8,
-  },
-  {
-    path: "/islamic-tools/qibla-direction",
-    changeFrequency: "monthly",
-    priority: 0.8,
-  },
-  {
-    path: "/islamic-tools/noorani-qaida",
-    changeFrequency: "monthly",
-    priority: 0.8,
-  },
-  {
-    path: "/islamic-tools/prayer-times",
-    changeFrequency: "monthly",
-    priority: 0.8,
-  },
-  {
-    path: "/islamic-tools/mosque-finder",
-    changeFrequency: "monthly",
-    priority: 0.8,
-  },
-  {
-    path: "/islamic-tools/hijri-date-converter",
-    changeFrequency: "monthly",
-    priority: 0.8,
-  },
-  {
-    path: "/islamic-tools/ramadan-counter",
-    changeFrequency: "monthly",
-    priority: 0.8,
-  },
-  {
-    path: "/islamic-tools/inheritance-calculator",
-    changeFrequency: "monthly",
-    priority: 0.8,
-  },
+  // Tool pages
+  { path: "/islamic-tools/hajj-packing-checklist", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/islamic-tools/umrah-packing-checklist", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/islamic-tools/hajj-umrah-cost-estimator", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/islamic-tools/zakat-calculator", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/islamic-tools/99-names-of-allah", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/islamic-tools/tasbih-counter", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/islamic-tools/qibla-direction", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/islamic-tools/noorani-qaida", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/islamic-tools/prayer-times", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/islamic-tools/mosque-finder", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/islamic-tools/hijri-date-converter", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/islamic-tools/ramadan-counter", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/islamic-tools/inheritance-calculator", changeFrequency: "monthly", priority: 0.8 },
 
   // Company and legal pages
   { path: "/about-us", changeFrequency: "monthly", priority: 0.5 },
   { path: "/contact-us", changeFrequency: "monthly", priority: 0.5 },
   { path: "/privacy-policy", changeFrequency: "yearly", priority: 0.3 },
-  // "&" is written as %26 so the sitemap XML stays valid
   { path: "/terms-%26-conditions", changeFrequency: "yearly", priority: 0.3 },
 ]
 
@@ -124,25 +74,37 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .where(eq(posts.status, "published"))
       .orderBy(desc(posts.publishedAt))
 
-    const postRoutes: MetadataRoute.Sitemap = publishedPosts
-      .filter((post) => Boolean(post.slug && post.slug.trim()))
-      .map((post) => {
-        const dateSource = post.updatedAt || post.publishedAt
-        const parsedDate = dateSource ? new Date(dateSource) : now
-        const lastModified = Number.isNaN(parsedDate.getTime())
-          ? now
-          : parsedDate
+    const validPosts = publishedPosts.filter(
+      (post) => typeof post.slug === "string" && post.slug.trim().length > 0
+    )
 
-        return {
-          url: `${BASE_URL}/blog/${post.slug.trim()}`,
-          lastModified,
-          changeFrequency: "weekly" as const,
-          priority: 0.7,
-        }
-      })
+    console.log("[SITEMAP DEBUG]", {
+      totalPublishedPosts: publishedPosts.length,
+      validPostSlugs: validPosts.map((post) => post.slug),
+      generatedAt: now.toISOString(),
+    })
+
+    const postRoutes: MetadataRoute.Sitemap = validPosts.map((post) => {
+      const dateSource = post.updatedAt || post.publishedAt
+      const parsedDate = dateSource ? new Date(dateSource) : now
+
+      const lastModified = Number.isNaN(parsedDate.getTime())
+        ? now
+        : parsedDate
+
+      return {
+        url: `${BASE_URL}/blog/${post.slug.trim()}`,
+        lastModified,
+        changeFrequency: "weekly",
+        priority: 0.7,
+      }
+    })
+
+    console.log("[SITEMAP DEBUG] Total sitemap URLs:", staticRoutes.length + postRoutes.length)
 
     return [...staticRoutes, ...postRoutes]
-  } catch {
+  } catch (error) {
+    console.error("[SITEMAP ERROR] Failed to fetch published posts:", error)
     return staticRoutes
   }
 }
